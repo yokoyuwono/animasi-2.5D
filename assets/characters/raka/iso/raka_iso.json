@@ -14,7 +14,7 @@
  "sheet": {
   "file": "raka_iso_sheet.png",
   "columns": 8,
-  "rows": 4
+  "rows": 14
  },
  "mirror": {
   "sw": "se",
@@ -81,6 +81,144 @@
     2,
     -1
    ]
+  },
+  "run_se": {
+   "row": 4,
+   "ticks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "loop": true,
+   "step_px": [
+    6,
+    3
+   ]
+  },
+  "run_ne": {
+   "row": 5,
+   "ticks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "loop": true,
+   "step_px": [
+    6,
+    -3
+   ]
+  },
+  "jump_se": {
+   "row": 6,
+   "ticks": [
+    3,
+    1,
+    4,
+    3,
+    4,
+    4
+   ],
+   "loop": false,
+   "z_peak": 24,
+   "air_ticks": [
+    3,
+    15
+   ]
+  },
+  "jump_ne": {
+   "row": 7,
+   "ticks": [
+    3,
+    1,
+    4,
+    3,
+    4,
+    4
+   ],
+   "loop": false,
+   "z_peak": 24,
+   "air_ticks": [
+    3,
+    15
+   ]
+  },
+  "attack_se": {
+   "row": 8,
+   "ticks": [
+    4,
+    2,
+    1,
+    3,
+    2,
+    4
+   ],
+   "loop": false,
+   "events": {
+    "2": "whoosh",
+    "3": "hit"
+   }
+  },
+  "attack_ne": {
+   "row": 9,
+   "ticks": [
+    4,
+    2,
+    1,
+    3,
+    2,
+    4
+   ],
+   "loop": false,
+   "events": {
+    "2": "whoosh",
+    "3": "hit"
+   }
+  },
+  "hurt_se": {
+   "row": 10,
+   "ticks": [
+    2,
+    6
+   ],
+   "loop": false
+  },
+  "hurt_ne": {
+   "row": 11,
+   "ticks": [
+    2,
+    6
+   ],
+   "loop": false
+  },
+  "ko_se": {
+   "row": 12,
+   "ticks": [
+    3,
+    3,
+    2,
+    2,
+    4,
+    12
+   ],
+   "loop": false
+  },
+  "ko_ne": {
+   "row": 13,
+   "ticks": [
+    3,
+    3,
+    2,
+    2,
+    4,
+    12
+   ],
+   "loop": false
   }
  }
 }

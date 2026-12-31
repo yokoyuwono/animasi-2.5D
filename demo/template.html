@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Coba gerakan Raka</title>
+<meta name="claude:search" content="Halaman interaktif untuk mengendalikan Raka, karakter pixel art 64×64, dalam panggung tampak samping dan isometrik. Pemain bisa berjalan, lari, lompat, memukul, dan melihat tiap frame dengan jeda serta gerak lambat. Bergaya game pixel senja berwarna ungu dan jingga; semacam sprite viewer atau animation playground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2a2744;color:#fff4e0;color-scheme:dark;font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding-inline:16px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:16px 12px}
+h1{font:600 clamp(28px,5vw,40px)/1.05 "Pixelify Sans",system-ui,sans-serif;margin:0}
+h2{font:600 22px/1.2 "Pixelify Sans",system-ui,sans-serif;margin:0}
+button{font:500 17px/1.1 "Pixelify Sans",system-ui,sans-serif;color:#fff4e0;background:#453f6b;border:0;box-shadow:inset 0 -4px #342f55;min-height:44px;padding:6px 14px 10px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{background:#544d80}
+button:active,button.down{box-shadow:none;padding:10px 14px 6px}
+button[aria-pressed=true]{background:#ec5a3c;color:#1f1a2e;box-shadow:inset 0 -4px #a52a45}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #7fdcae;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#stage{background:#1f1a2e;text-align:center;padding-block:12px}
+#c{display:block;margin:auto;image-rendering:pixelated;touch-action:none}
+#now{margin:8px 16px 0;min-height:24px}
+#now b{font:600 20px/1.2 "Pixelify Sans",system-ui,sans-serif;color:#ffd6a5;margin-right:10px}
+main{display:grid;gap:22px;padding-block:20px 40px}
+kbd{font:400 14px/1 "Atkinson Hyperlegible",sans-serif;opacity:.85;margin-left:8px}
+#pad{display:none;justify-content:space-between;align-items:center;gap:12px}
+#dp{display:grid;grid-template:repeat(3,48px)/repeat(3,48px);gap:4px}
+#dp button,#act button{touch-action:none;padding:0;min-height:48px}
+#act{display:grid;grid-template:repeat(2,64px)/repeat(2,72px);gap:8px}
+@media(pointer:coarse){#pad{display:flex}kbd{display:none}#keys{display:none}}
+#film{width:100%;max-width:768px;image-rendering:pixelated;display:block;cursor:pointer;margin-top:10px}
+p{margin:8px 0 0;max-width:68ch;color:#d9d2ea}
+section>.row{margin-top:10px}
+</style></head><body>
+<header><h1>Coba gerakan Raka</h1>
+<div class="row" role="group" aria-label="Sudut pandang"><button id="m-side" aria-pressed="true">Samping</button><button id="m-iso" aria-pressed="false">Isometrik</button></div></header>
+<div id="stage"><canvas id="c" width="320" height="180" role="img" aria-label="Panggung animasi Raka"></canvas>
+<div id="now"><b id="nm">Diam</b><span id="fr"></span></div></div>
+<main>
+<div id="pad"><div id="dp"></div><div id="act"></div></div>
+<section><h2>Gerakan</h2><div class="row" id="clips"></div>
+<p id="keys">Kendalikan dengan tombol panah atau WASD. Tahan Shift untuk lari. Coba pukul boneka latihan.</p><p id="hint"></p></section>
+<section><h2>Bedah per frame</h2>
+<div class="row"><button id="pause" aria-pressed="false">Jeda</button><button id="prev">Frame sebelumnya</button><button id="next">Frame berikutnya</button>
+<button class="sp" data-s="1" aria-pressed="true">1×</button><button class="sp" data-s=".5" aria-pressed="false">½×</button><button class="sp" data-s=".25" aria-pressed="false">¼×</button>
+<button id="guide" aria-pressed="false">Garis bantu</button></div>
+<canvas id="film" width="512" height="64" role="img" aria-label="Semua frame gerakan ini; klik satu frame untuk berhenti di sana"></canvas>
+<p>Klik satu frame untuk berhenti tepat di sana. Garis bantu menampilkan batas frame 64×64, area aman, dan pivot.</p></section>
+</main>
+<script>
+{
+const IMG=/*IMG*/{}, DATA=/*DATA*/{};
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d'), fm=$('film'), fg=fm.getContext('2d');
+const NAMA={idle:'Diam',walk:'Jalan',run:'Lari',jump:'Lompat',attack:'Pukul',hurt:'Kena pukul',ko:'Tumbang'};
+const KEY={walk:'panah',run:'Shift',jump:'Spasi',attack:'J',hurt:'H',ko:'K'};
+const ONE=['jump','attack','hurt','ko'], im={};
+const DIR={se:[1,1,'se',0],sw:[-1,1,'se',1],nw:[-1,-1,'ne',1],ne:[1,-1,'ne',0]};
+const MAP=['rrrrrrrr','rrrrrrrr','rrtttttr','rrtrrrtr','rrtrrrtr','rrtttttr','rrrbbraa','rrrbbraa'];
+const KIND={r:'rumput',t:'tanah',b:'batu',a:'air'}, TREES=[[0,0],[4,3],[0,5],[7,0],[1,7],[5,7],[0,2]];
+const ctr=(i,j)=>[(i-j)*32,(i+j)*16+15];
+const DI=ctr(2,1), DS=218, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let mode='side',h,held=new Set(),queue=null,demo=!still,di=0,dt=0,paused=still,speed=1,guide=false,talk=false,shake=0,blink=60,clock=0,lock=null;
+const DEMO={
+ side:[['',40],['R',64],['R+',24],['jump R',19],['attack',22],['hurt',14],['L',48],['L+',36],['jump',24],['ko',80]],
+ iso:[['',32],['R',64],['D',64],['L',64],['U',64],['R+',12],['D+',12],['L+',12],['U+',12],['attack',22],['jump',24],['hurt',14],['ko',80]]};
+function reset(){const p=mode=='side'?[0,150]:ctr(2,2);h={x:p[0],y:p[1],dir:mode=='side'?'e':'se',clip:'idle',t:0,wait:0};di=dt=0;queue=null;lock=null}
+const meta=()=>{const m=DATA[mode];return m.clips[mode=='side'?h.clip:h.clip+'_'+DIR[h.dir][2]]};
+const total=m=>m.ticks.reduce((a,b)=>a+b,0);
+function frameAt(m,t){let i=0;while(i<m.ticks.length-1&&t>=m.ticks[i])t-=m.ticks[i++];return[i,t==0]}
+const startOf=(m,i)=>m.ticks.slice(0,i).reduce((a,b)=>a+b,0);
+function input(){
+  if(!demo){const o={U:held.has('U'),D:held.has('D'),L:held.has('L'),R:held.has('R'),run:held.has('run'),act:queue};queue=null;
+    if(lock){if(o.U||o.D||o.L||o.R)lock=null;else{o.R=true;o.run=lock=='run'}}return o}
+  const L=DEMO[mode];if(dt>=L[di][1]){dt=0;if(++di>=L.length){reset()}}
+  const s=L[di][0],a=s.split(' '),act=ONE.includes(a[0])?a[0]:null,mv=act?a[1]||'':s;
+  const o={U:mv[0]=='U',D:mv[0]=='D',L:mv[0]=='L',R:mv[0]=='R',run:mv.includes('+'),act:act&&dt==0?act:null};dt++;return o}
+function free(x,y){
+  if(mode=='side'){if(y<138||y>161)return false;const d=((x-DS+240)%480+480)%480-240;return Math.abs(d)>=14||Math.abs(y-150)>=5}
+  const a=x/32,b=(y-15)/16,i=(a+b)/2,j=(b-a)/2;if(i<-.4||j<-.4||i>7.4||j>7.4)return false;
+  if(MAP[Math.round(j)][Math.round(i)]=='a')return false;
+  return![...TREES,[2,1]].some(([p,q])=>Math.hypot(i-p,j-q)<.4)}
+function move(dx,dy){if(free(h.x+dx,h.y+dy)){h.x+=dx;h.y+=dy}else if(mode=='side'){if(free(h.x+dx,h.y))h.x+=dx;else if(free(h.x,h.y+dy))h.y+=dy}}
+function step(){
+  clock++;if(shake)shake--;if(--blink<-4)blink=48+Math.random()*72|0;
+  const o=input(),go=o.U||o.D||o.L||o.R,dx=(o.R?1:0)-(o.L?1:0),dy=(o.D?1:0)-(o.U?1:0);
+  if(ONE.includes(h.clip)){
+    if(h.t<total(meta())-1)h.t++;else if(h.clip=='ko'&&h.wait<44)h.wait++;else{h.clip='idle';h.t=0;h.wait=0}
+  }
+  const busy=ONE.includes(h.clip);
+  if(!busy||h.clip=='jump'){if(mode=='side'){if(dx)h.dir=dx>0?'e':'w'}else if(!busy){if(o.R)h.dir='se';else if(o.D)h.dir='sw';else if(o.L)h.dir='nw';else if(o.U)h.dir='ne'}}
+  if(!busy){
+    if(o.act){h.clip=o.act;h.t=0;h.wait=0}
+    else{const w=go&&(dx||dy||mode=='iso')?(o.run?'run':'walk'):'idle';if(h.clip!=w){h.clip=w;h.t=0}else h.t=(h.t+1)%total(meta())}
+  }
+  const m=meta(),[f,first]=frameAt(m,h.t);
+  if((h.clip=='walk'||h.clip=='run')&&first){
+    if(mode=='side')move(dx*m.px_per_frame,dy*(h.clip=='run'?3:1));
+    else{const d=DIR[h.dir],k=h.clip=='run'?3:1;move(d[0]*2*k,d[1]*k)}}
+  if(h.clip=='jump'&&go&&h.t>=3&&h.t<15){if(mode=='side')move(dx*2,0);else{const d=DIR[h.dir];move(d[0]*2,d[1])}}
+  if(h.clip=='attack'&&f==3&&first&&hit())shake=10}
+function hit(){
+  if(mode=='side'){const d=(((DS-h.x)+240)%480+480)%480-240;const s=h.dir=='e'?d:-d;return s>8&&s<40&&Math.abs(h.y-150)<9}
+  const d=DIR[h.dir],x=(DI[0]-h.x)*d[0],y=(DI[1]-h.y)*d[1];return x>6&&x<40&&Math.abs(x/2-y)<9}
+const height=()=>{if(h.clip!='jump'||h.t<3||h.t>=15)return 0;const u=(h.t-2.5-6)/6;return Math.round(24*(1-u*u))};
+function oval(x,y,w,q){g.fillStyle='rgba(31,26,46,.35)';for(let r=0;r<q;r++){const v=(r+.5)/q*2-1,k=Math.round(w/2*Math.sqrt(1-v*v));g.fillRect(x-k,y-(q>>1)+r,k*2,1)}}
+function tile(n,off){const w=im[n].width;for(let x=-(((off%w)+w)%w);x<320;x+=w)g.drawImage(im[n],x,0)}
+const PV=()=>mode=='side'?60:54;
+function flipped(){return mode=='side'?h.dir=='w':!!DIR[h.dir][3]}
+function hero(X,Y){
+  const m=meta(),[f]=frameAt(m,h.t),z=height(),s=im[mode];g.save();g.translate(X,Y-PV()-z);if(flipped())g.scale(-1,1);
+  g.drawImage(s,f*64,m.row*64,64,64,-32,0,64,64);
+  if(mode=='side'){const o=m.head_offset[f],v=DATA.side.overlays;
+    if(o&&!['hurt','ko'].includes(h.clip)){
+      if(blink<=0)g.drawImage(s,v.blink.cols[blink==0||blink<=-3?0:1]*64,448,64,64,o[0]-32,o[1],64,64);
+      if(talk&&h.clip!='attack')g.drawImage(s,[4,3,5,6,3,7,4,5][(clock/3|0)%8]*64,448,64,64,o[0]-32,o[1],64,64)}}
+  g.restore();
+  if(guide){g.lineWidth=1;g.strokeStyle='#fff4e0';g.strokeRect(X-31.5,Y-PV()-z+.5,63,63);g.strokeStyle='#7fdcae';g.strokeRect(X-27.5,Y-PV()-z+4.5,55,55);
+    g.fillStyle='#ec5a3c';g.fillRect(X-3,Y-z,7,1);g.fillRect(X,Y-3-z,1,7)}}
+function heroShadow(X,Y){const z=height(),lie=h.clip=='ko'&&frameAt(meta(),h.t)[0]>2,q=mode=='iso'?10:6;
+  if(lie&&mode=='iso'){const d=DIR[h.dir];g.fillStyle='rgba(31,26,46,.35)';for(let k=-24;k<24;k++){const v=Math.round(7*Math.sqrt(1-(k+.5)**2/576));g.fillRect(X+k,Y-7+Math.floor(d[0]*d[1]*k/2)-v,1,v*2)}return}
+  oval(X,Y,lie?46:24-(z>>1),lie?q+4:q-(z>>3))}
+function draw(){
+  g.imageSmoothingEnabled=false;g.fillStyle='#2a2744';g.fillRect(0,0,320,180);const L=[],sx=shake?(shake%4<2?2:-1):0;
+  if(mode=='side'){
+    const cam=h.x-150;g.drawImage(im.sky,0,0);tile('far',Math.floor(cam/3));tile('mid',Math.floor(cam*2/3));tile('gnd',cam);
+    const every=(p,n,fn)=>{for(let x=p+Math.floor((cam-40-p)/n)*n;x<cam+380;x+=n)if(x>cam-40)fn(x-cam)};
+    every(60,288,x=>L.push([138,()=>g.drawImage(im.sign,x-32,138-60),()=>oval(x,138,18,5)]));
+    every(DS,480,x=>L.push([150,()=>g.drawImage(im.dummy,x-32+sx,150-60),()=>oval(x,150,20,6)]));
+    L.push([h.y+.5,()=>hero(150,h.y),()=>heroShadow(150,h.y)]);
+    L.forEach(o=>o[2]());L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());tile('fore',Math.floor(cam*4/3))
+  }else{
+    const cx=h.x-160,cy=h.y-108;
+    for(let s=0;s<15;s++)for(let i=0;i<8;i++){const j=s-i;if(j<0||j>7)continue;const[x,y]=ctr(i,j);g.drawImage(im[KIND[MAP[j][i]]],x-32-cx,y-15-cy)}
+    for(const t of TREES){const[x,y]=ctr(...t);L.push([y,()=>g.drawImage(im.pohon,x-32-cx,y-57-cy),()=>oval(x-cx,y-cy,34,14)])}
+    L.push([DI[1],()=>g.drawImage(im.dummy,DI[0]-32-cx+sx,DI[1]-59-cy),()=>oval(DI[0]-cx,DI[1]-cy,22,10)]);
+    L.push([h.y+.5,()=>hero(160,108),()=>heroShadow(160,108)]);
+    L.forEach(o=>o[2]());L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]())}
+  const m=meta(),[f]=frameAt(m,h.t);fg.imageSmoothingEnabled=false;fg.clearRect(0,0,512,64);
+  m.ticks.forEach((_,i)=>{fg.fillStyle=i==f?'#ec5a3c':'#453f6b';fg.fillRect(i*64+1,0,62,64);fg.fillStyle=i==f?'#ffd6a5':'#6f6a94';fg.fillRect(i*64+3,2,58,60);
+    fg.save();fg.translate(i*64+32,0);if(flipped())fg.scale(-1,1);fg.drawImage(im[mode],i*64,m.row*64,64,64,-32,0,64,64);fg.restore()});
+  $('nm').textContent=NAMA[h.clip]+(demo?' (demo)':'');$('fr').textContent=`frame ${f+1} dari ${m.ticks.length}, tahan ${Math.round(m.ticks[f]*1000/24)} ms`;
+  document.querySelectorAll('#clips [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==h.clip));
+}
+function sync(){$('m-side').setAttribute('aria-pressed',mode=='side');$('m-iso').setAttribute('aria-pressed',mode=='iso');$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Lanjut':'Jeda';
+  $('guide').setAttribute('aria-pressed',guide);$('auto').setAttribute('aria-pressed',demo);$('talk').setAttribute('aria-pressed',talk&&mode=='side');$('talk').disabled=mode=='iso';
+  $('hint').textContent=mode=='iso'?'Di isometrik: atas ke kanan-atas, kanan ke kanan-bawah, bawah ke kiri-bawah, kiri ke kiri-atas.':'Atas dan bawah menggerakkan Raka ke dalam dan ke luar panggung.';
+  document.querySelectorAll('.sp').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s==speed));draw()}
+function take(){if(demo){demo=false;if(h.clip=='walk'||h.clip=='run'){h.clip='idle';h.t=0}}if(paused)paused=false}
+function play(c){take();lock=null;if(c=='walk'||c=='run')lock=c;else if(c!='idle'){queue=c;if(ONE.includes(h.clip)){h.clip='idle';h.t=0;h.wait=0}}sync()}
+function jumpTo(i){demo=false;lock=null;paused=true;const m=meta(),n=m.ticks.length;h.wait=0;h.t=startOf(m,(i+n)%n);sync()}
+$('clips').innerHTML=Object.keys(NAMA).map(c=>`<button data-c="${c}" aria-pressed="false">${NAMA[c]}${KEY[c]?`<kbd>${KEY[c]}</kbd>`:''}</button>`).join('')+'<button id="talk" aria-pressed="false">Bicara<kbd>T</kbd></button><button id="auto" aria-pressed="false">Demo otomatis</button>';
+$('clips').onclick=e=>{const b=e.target.closest('[data-c]');if(b)play(b.dataset.c)};
+const setMode=m=>{mode=m;held.clear();reset();sync()},toggleTalk=()=>{if(mode=='side'){talk=!talk;if(paused)paused=false;sync()}};
+$('m-side').onclick=()=>setMode('side');$('m-iso').onclick=()=>setMode('iso');$('talk').onclick=toggleTalk;
+$('auto').onclick=()=>{demo=!demo;if(demo){reset();paused=false}else{h.clip='idle';h.t=0}sync()};
+$('pause').onclick=()=>{paused=!paused;sync()};$('guide').onclick=()=>{guide=!guide;sync()};
+$('next').onclick=()=>jumpTo(frameAt(meta(),h.t)[0]+1);$('prev').onclick=()=>jumpTo(frameAt(meta(),h.t)[0]-1);
+document.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;sync()});
+fm.onclick=e=>{const r=fm.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*8);if(i<meta().ticks.length)jumpTo(i)};
+const K={ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ShiftLeft:'run',ShiftRight:'run'},A={Space:'jump',KeyJ:'attack',KeyH:'hurt',KeyK:'ko'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code=='Space'&&document.activeElement.matches('button'))return;
+  if(K[e.code]){if(K[e.code]!='run'){e.preventDefault();take()}held.add(K[e.code]);if(!e.repeat)sync()}
+  else if(A[e.code]){e.preventDefault();if(!e.repeat){take();queue=A[e.code];sync()}}else if(e.code=='KeyT'&&!e.repeat)toggleTalk()});
+addEventListener('keyup',e=>K[e.code]&&held.delete(K[e.code]));addEventListener('blur',()=>held.clear());
+addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail)b.blur()});
+const pad=(box,list)=>list.forEach(([t,k,pos,lab])=>{const b=document.createElement('button');b.textContent=t;b.style.gridArea=pos;b.setAttribute('aria-label',lab);box.append(b);
+  const off=()=>{b.classList.remove('down');held.delete(k)};
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');take();if(ONE.includes(k))queue=k;else held.add(k);sync()};b.onpointerup=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault()});
+pad($('dp'),[['▲','U','1/2','Atas'],['◀','L','2/1','Kiri'],['▶','R','2/3','Kanan'],['▼','D','3/2','Bawah']]);
+pad($('act'),[['Lompat','jump','1/1','Lompat'],['Pukul','attack','1/2','Pukul'],['Lari','run','2/1/3/3','Tahan untuk lari']]);
+function fit(){const r=devicePixelRatio||1,w=Math.min(document.documentElement.clientWidth-16,1280),k=Math.max(1,Math.floor(Math.min(w,Math.max(320,innerHeight*.62*16/9))*r/320));cv.style.width=320*k/r+'px';cv.style.height=180*k/r+'px'}
+addEventListener('resize',fit);fit();
+let last=0,acc=0;
+function loop(n){const d=Math.min(100,n-last);last=n;if(!paused){acc+=d*speed;let k=0;while(acc>=1000/24){acc-=1000/24;step();k=1}if(k)draw()}requestAnimationFrame(loop)}
+Promise.all(Object.entries(IMG).map(([k,s])=>new Promise(r=>{const i=im[k]=new Image;i.onload=r;i.src=s}))).then(()=>{reset();sync();requestAnimationFrame(loop)});
+}
+</script></body></html>
