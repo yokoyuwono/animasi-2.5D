@@ -1,0 +1,86 @@
+{
+ "spec": "px64-iso/1.0",
+ "character": "raka",
+ "projection": "iso 2:1",
+ "frame": {
+  "w": 64,
+  "h": 64
+ },
+ "pivot": {
+  "x": 32,
+  "y": 54
+ },
+ "tick_ms": 41.6667,
+ "sheet": {
+  "file": "raka_iso_sheet.png",
+  "columns": 8,
+  "rows": 4
+ },
+ "mirror": {
+  "sw": "se",
+  "nw": "ne"
+ },
+ "tile": {
+  "w": 64,
+  "h": 32,
+  "walk_frames_per_tile": 16
+ },
+ "clips": {
+  "idle_se": {
+   "row": 0,
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true
+  },
+  "idle_ne": {
+   "row": 1,
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true
+  },
+  "walk_se": {
+   "row": 2,
+   "ticks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "loop": true,
+   "step_px": [
+    2,
+    1
+   ]
+  },
+  "walk_ne": {
+   "row": 3,
+   "ticks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "loop": true,
+   "step_px": [
+    2,
+    -1
+   ]
+  }
+ }
+}
