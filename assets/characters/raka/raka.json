@@ -1,0 +1,140 @@
+{
+  "spec": "px64/1.0",
+  "character": "raka",
+  "frame": {
+    "w": 64,
+    "h": 64
+  },
+  "pivot": {
+    "x": 32,
+    "y": 60
+  },
+  "safe_margin": 4,
+  "facing": "e",
+  "flip_for_west": true,
+  "tick_ms": 41.6667,
+  "sheet": {
+    "file": "raka_sheet.png",
+    "columns": 8,
+    "rows": 8
+  },
+  "clips": {
+    "idle": {
+      "row": 0,
+      "ticks": [8, 8, 8, 8],
+      "loop": true,
+      "head_offset": [
+        [0, 0],
+        [0, 0],
+        [0, 1],
+        [0, 1]
+      ]
+    },
+    "walk": {
+      "row": 1,
+      "ticks": [2, 2, 2, 2, 2, 2, 2, 2],
+      "loop": true,
+      "px_per_frame": 3,
+      "head_offset": [
+        [0, 1],
+        [0, 2],
+        [0, 1],
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [0, 1],
+        [0, 0]
+      ]
+    },
+    "run": {
+      "row": 2,
+      "ticks": [2, 2, 2, 2, 2, 2],
+      "loop": true,
+      "px_per_frame": 6,
+      "head_offset": [
+        [3, 2],
+        [3, 1],
+        [3, -1],
+        [3, 2],
+        [3, 1],
+        [3, -1]
+      ]
+    },
+    "jump": {
+      "row": 3,
+      "ticks": [3, 1, 4, 3, 4, 4],
+      "loop": false,
+      "z_peak": 24,
+      "air_ticks": [3, 15],
+      "head_offset": [
+        [2, 5],
+        [0, -1],
+        [0, -1],
+        [0, 0],
+        [0, 0],
+        [1, 5]
+      ]
+    },
+    "attack": {
+      "row": 4,
+      "ticks": [4, 2, 1, 3, 2, 4],
+      "loop": false,
+      "events": {
+        "2": "whoosh",
+        "3": "hit"
+      },
+      "head_offset": [
+        [-4, 2],
+        [-5, 3],
+        [5, 2],
+        [7, 2],
+        [4, 2],
+        [0, 1]
+      ]
+    },
+    "hurt": {
+      "row": 5,
+      "ticks": [2, 6],
+      "loop": false,
+      "head_offset": [
+        [-6, 2],
+        [-2, 3]
+      ]
+    },
+    "ko": {
+      "row": 6,
+      "ticks": [3, 3, 2, 2, 4, 12],
+      "loop": false,
+      "head_offset": [
+        [-6, 2],
+        [-9, 5],
+        [-12, 13],
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "overlays": {
+    "blink": {
+      "row": 7,
+      "cols": [0, 1, 2],
+      "ticks": [1, 2, 1]
+    },
+    "mouth": {
+      "row": 7,
+      "cols": [3, 4, 5, 6, 7],
+      "keys": ["rest", "A", "E", "O", "MBP"]
+    }
+  },
+  "shadow": {
+    "file": "raka_shadow.png",
+    "opacity": 0.35,
+    "cols": {
+      "ground": 0,
+      "mid": 1,
+      "high": 2,
+      "lie": 3
+    }
+  }
+}
