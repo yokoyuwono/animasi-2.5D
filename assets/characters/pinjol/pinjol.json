@@ -97,6 +97,80 @@
      "loop": true
     }
    }
+  },
+  "ibu": {
+   "file": "ibu.png",
+   "clips": {
+    "diam": {
+     "row": 0,
+     "ticks": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      4,
+      7
+     ],
+     "loop": true
+    },
+    "teror": {
+     "row": 1,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      8,
+      8
+     ],
+     "loop": true
+    },
+    "tali": {
+     "row": 2,
+     "ticks": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "loop": true
+    }
+   }
+  },
+  "bos": {
+   "file": "bos.png",
+   "clips": {
+    "diam": {
+     "row": 0,
+     "ticks": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      4,
+      7
+     ],
+     "loop": true
+    },
+    "teror": {
+     "row": 1,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      8,
+      8
+     ],
+     "loop": true
+    }
+   }
   }
  }
 }

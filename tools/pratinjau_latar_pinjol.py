@@ -29,6 +29,7 @@ def gambar():
     def lembar(n, A): w, h = A[0].size; o = Image.new("RGB", (len(A)*(w+12)-12, h), "#17122a"); [o.paste(a, (i*(w+12), 0)) for i, a in enumerate(A)]; o.save(KELUAR/f"latar_{n}.png", optimize=True)
     lembar("gang", [lukis("gang", x, 180, t, 3) for x, t in ((100, ()), (160, [orang("danu", "diam", 0, 152, 306)]), (220, ()))])
     lembar("kamar", [lukis("kamar", x, 180, t, 3) for x, t in ((104, ()), (150, [orang("danu", "cemas", 0, 158, 304)]), (212, ()))])
+    lembar("pendukung", [lukis("gang", 190, 180, [orang("ibu", "teror", 1, 196, 300)], 3), lukis("gang", 110, 180, [orang("bos", "teror", 1, 118, 300)], 3), lukis("lubang", 130, 200, [orang("ibu", "tali", 2, 82, 263)], 3)])
     lembar("lubang", [lukis("lubang", x, y, t, 3) for x, y, t in ((190, 200, [orang("penolong", "depan", 0, 250, 263)]), (165, 500, ()), (170, 800, ()), (150, 1150, [orang("danu", "gali", 1, 140, 1241)]))]+[lukis("atas", 160, 180, (), 3)])
 def turun():
     fps, D = 60, 9; halus = lambda u: u*u*u*(u*(u*6-15)+10); r = random.Random(4)

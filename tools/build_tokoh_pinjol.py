@@ -203,14 +203,14 @@ def klip():
         g.append(D(((-3, 4), (a[0]-A[0], a[1]-A[1])), ((1, 5), (c[0]-C_[0], c[1]-C_[1])), b, m, mata=e, kaki=((-3, 0), (3, 0)), kotak=False, fase=len(g)/5, amp=1.4, depan=None, alat=(sekop(*n, n[0]+ux*23, n[1]+uy*23), c)))
     K["danu", "gali"] = (g, [5, 6, 4, 5, 5], True)
     for r in ("depan", "belakang", "asli"): K["penolong", r] = ([penolong(r, (0, 0, 1, 1, 0, 0, -1, -1)[i], i/8) for i in range(8)], [4]*8, True)
-    return K
+    import tokoh_ibu_bos; K.update(tokoh_ibu_bos.klip()); return K
 def build():
     OUT.mkdir(parents=True, exist_ok=True); K = klip(); M = {}; W, Hh = T.W, T.H
-    for n in ("danu", "penolong"):
+    for n in ("danu", "penolong", "ibu", "bos"):
         C_ = {c: v for (q, c), v in K.items() if q == n}; s = Image.new("RGBA", (W*max(len(v[0]) for v in C_.values()), Hh*len(C_))); M[n] = {"file": f"{n}.png", "clips": {}}
         for r, (c, (F, t, loop)) in enumerate(C_.items()):
             for i, f in enumerate(F): s.paste(f, (i*W, r*Hh))
             M[n]["clips"][c] = {"row": r, "ticks": t, "loop": loop}
         s.save(OUT/f"{n}.png", optimize=True)
     (OUT/"pinjol.json").write_text(json.dumps({"frame": {"w": W, "h": Hh}, "pivot": {"x": 48, "y": 72}, "tick_ms": 41.6667, "characters": M}, indent=1)+"\n"); return K
-if __name__ == "__main__": build()
+if __name__ == "__main__": import build_tokoh_pinjol; build_tokoh_pinjol.build()

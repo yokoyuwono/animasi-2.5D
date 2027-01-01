@@ -106,6 +106,9 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Danu, kurir: rambut belah tengah, syal kuning, jaket biru berpita pantul, kotak paket di punggung. Alis dan kedua mata selalu terlihat. Saat menggali kotaknya dilepas.
 - Si Penolong: depan ramah (topeng, uang), belakang jujur (kawat penopang lingkaran cahaya, tali topeng, retak, sekop). `asli` hanya dipakai setelah rahasianya terbuka.
 - Tidak memakai nama, logo, atau warna aplikasi pinjaman yang ada.
+- Ibu dan bos (`tools/tokoh_ibu_bos.py`) tingkat pendukung: tanpa kuning marigold dan biru terang milik Danu. Ibu: kerudung toska, daster mawar bermotif bunga kecil. Bos: gempal, botak depan, kumis tebal, papan jepit.
+- Klip `teror`: layar ponsel merah; getar hanya 1 px dan hanya pada ponsel, badan tetap tenang. Bos dan ibu sama-sama korban, jangan digambar jahat.
+- Klip `ibu/tali`: tali keluar kanvas tepat di x=63 (15 px di kanan pivot) supaya bisa disambung benda tali ke bawah.
 
 ### Latar kisah pinjol
 
