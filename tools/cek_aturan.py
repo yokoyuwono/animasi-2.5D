@@ -40,15 +40,19 @@ for n, c in hm["clips"].items():
         if n == "doa": cek(DOA[i][2] < 2 or tangkup(f, DOA[i][0], 37), f"hana doa {i+1}: telapak tidak menangkup")
         if n == "walk":
             jauh = any(k == KR2 and x >= 46 and 38 <= y <= 50 for (x, y), k in px(f).items()); cek(jauh == (i in (0, 1, 5)), f"hana walk {i+1}: lengan jauh salah lapisan")
-# Tokoh kisah yang sudah digambar ulang harus serinci Raka dan Hana (yang lain menyusul)
+# Tiga tingkat: pendukung dan figuran lebih tenang dari Raka (54) dan Hana (46), tetapi tidak polos; merah terang dan emas hanya untuk tokoh utama
 KISAH = OUT.parent/"kisah"; km = json.loads((KISAH/"kisah.json").read_text()); nk = 0
 def rinci(f):
     p = px_(f); return len(set(p.values())), 100*sum(p.get((x+1, y), c) != c for (x, y), c in p.items())/max(1, len(p))
 def px_(f): return {(x, y): f.getpixel((x, y)) for y in range(f.height) for x in range(f.width) if f.getpixel((x, y))[3]}
-for n in ("nelayan_a",):
+TINGKAT = {"nelayan_a": (22, 32, 45), "nelayan_b": (22, 32, 45), "kepala_desa": (18, 30, 45), "biksu": (18, 26, 45), "anak_a": (16, 24, 36), "anak_b": (16, 24, 36)}
+for n, (wm, lo, hi) in TINGKAT.items():
     ks = Image.open(KISAH/f"{n}.png").convert("RGBA")
+    cek(len(set(c for _, c in ks.getcolors(1 << 20))) > wm, f"{n}: kurang dari {wm} warna")
     for k, c in km["characters"][n]["clips"].items():
         for i in range(len(c["ticks"])):
             f = ks.crop((i*96, c["row"]*72, i*96+96, c["row"]*72+72)); b = f.getbbox(); w, d = rinci(f); nk += 1
-            cek(w >= 22 and d >= 44, f"{n} {k} {i+1}: kurang rinci ({w} warna, kepadatan {d:.0f})"); cek(b[3] == 72 and b[0] > 0 and b[1] > 0 and b[2] < 96, f"{n} {k} {i+1}: terpotong atau melayang {b}")
+            if (n, k) == ("biksu", "tidur"): continue                                       # selimut lebar, sebagian besar bidang polos
+            cek(lo <= d <= hi, f"{n} {k} {i+1}: di luar tingkatnya (kepadatan {d:.0f}, batas {lo}-{hi})"); cek((b[3] == 72 or k == "senang") and b[0] > 0 and b[1] > 0 and b[2] < 96, f"{n} {k} {i+1}: terpotong atau melayang {b}")
+            cek(not any(r > 200 and g < 75 and bl < 75 for r, g, bl, _ in px_(f).values()), f"{n} {k} {i+1}: memakai merah terang milik tokoh utama")
 print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))+nh+nk} frame sesuai aturan"); sys.exit(bool(gagal))

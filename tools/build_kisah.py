@@ -530,6 +530,15 @@ def aula():
     im = F[0]; d = ImageDraw.Draw(im); [R(d, 10+i*3, 148-i*3, w-20-i*6, 1, "#e6d8d4") for i in range(4)]; [R(d, x, 135, 1, 4, "#6f5c74") for x in range(28, 166, 13)]; R(d, 22, 134, 146, 1, "#cfc0c8")
     return F
 def satu(F): o = Image.new("RGBA", F[0].size); [o.alpha_composite(f) for f in F]; return o
+def tepi_api(im):
+    """Cahaya api di tepi siluet: garis terang di sisi yang menghadap langit terbuka, meredup ke dalam, agar lepas dari tanah gelap."""
+    o = im.copy(); q, p = im.load(), o.load(); w, h = im.size; gelap = lambda x, y: q[x, y][3] and sum(q[x, y][:3]) < 200; R_ = ("#e8803c", "#a8442f", "#5f2430")
+    for y in range(h):
+        for x in range(w):
+            if not gelap(x, y): continue
+            for k in range(3):
+                if any(not (0 <= x+s*(k+1) < w) or not q[x+s*(k+1), y][3] for s in (-1, 1)) or (k < 2 and (y-k-1 < 0 or not q[x, y-k-1][3])): p[x, y] = K(R_[k]); break
+    return o
 def reruntuhan(s):
     """Aula yang sama sebagai siluet: 0 utuh, 1 atap terbakar di tepi, 2 runtuh. Tanpa korban."""
     dasar = satu(aula()); a = dasar.getchannel("A"); F = []; r = random.Random(4); tinggi = [0]
@@ -589,7 +598,7 @@ def lembar(F): w, h = F[0].size; o = Image.new("RGBA", (w*len(F), h)); [o.paste(
 def benda():
     pb, pd = perahu(); r0, r1 = rumah()
     return {"perahu_dalam": [pb], "perahu_depan": [pd], "jala": jala(), "ikan": ikan(), "bangau": bangau(), "kuil_rumput": kuil_rumput(), "rumah": [r0, r1], "pinus_besar": [pinus(84, 124, s=i) for i in (1, 2)], "pinus_sedang": [pinus(56, 84, ("#24424a", "#33605a", "#507f68"), "#4a3038", i) for i in (3, 5)],
-            "naga_kepala": naga()[:1], "naga_ruas": naga()[1:3], "naga_ekor": naga()[3:], "zushi": zushi(), "gembok": [gembok()], "aula": aula(), "aula_siluet": reruntuhan(0), "lampu_minyak": [lampu()], "tanda": emote(), **efek()}
+            "naga_kepala": naga()[:1], "naga_ruas": naga()[1:3], "naga_ekor": naga()[3:], "zushi": zushi(), "gembok": [gembok()], "aula": aula(), "aula_siluet": [tepi_api(i) for i in reruntuhan(0)], "lampu_minyak": [lampu()], "tanda": emote(), **efek()}
 def build():
     LT.mkdir(parents=True, exist_ok=True); BD.mkdir(parents=True, exist_ok=True); M = {"size": [W, H], "view": [180, 320], "origin": [70, 20], "ground_y": GY, "scenes": {}, "props": {}}
     for n, f in LATAR.items():

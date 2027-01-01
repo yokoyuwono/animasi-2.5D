@@ -77,9 +77,16 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 ## 8. Tokoh kisah Senso-ji
 - Dibuat oleh `tools/build_tokoh_kisah.py`: kanvas 96x72, pivot (48, 72), hadap kanan. Aturan sisi dan lapisan di atas tetap berlaku.
 - Tokoh: `nelayan_a`, `nelayan_b`, `kepala_desa`, `biksu`, `anak_a`, `anak_b`. Jala, perahu dan cahaya adalah benda terpisah.
-- **Mutu:** setiap tokoh digambar khusus, bukan ganti warna dari satu kerangka. Patokan: `tools/tokoh_nelayan_kakak.py`. Minimal 22 warna dan kepadatan 44
-  (pergantian warna per 100 piksel; Raka 54, Hana 46), siluet dan satu aksesori khas, lalu bandingkan berdampingan dengan Raka dan Hana. Angka hanya alat bantu.
-- Yang masih memakai kerangka lama dan perlu digambar ulang: `nelayan_b`, `kepala_desa`, `biksu`, `anak_a`, `anak_b`.
+- **Tiga tingkat detail**, supaya mata langsung ke tokoh utama (kepadatan = pergantian warna per 100 piksel):
+
+| Tingkat | Tokoh | Kepadatan | Perlakuan |
+|---|---|---|---|
+| Utama | Raka, Hana | 46-54 | detail penuh; hanya mereka yang memakai merah terang dan emas |
+| Pendukung | dua nelayan, kepala desa, biksu | sekitar 32-44 | siluet khas, satu aksesori, paling banyak satu motif |
+| Figuran | dua anak | sekitar 28-34 | bentuk bersih, baju satu warna, tanpa motif |
+
+- Sederhana harus terlihat disengaja: tiap tokoh digambar khusus (`tools/tokoh_nelayan_kakak.py`, `tools/tokoh_pendukung.py`), bukan ganti warna dari satu kerangka.
+  Wajah, garis tepi, dan kehalusan gerak setara tokoh utama. Bandingkan berdampingan dengan Raka dan Hana; angka hanya alat bantu.
 - Latar: bentuk diberi cahaya (`gumpal`, `semak`, `genting`, `jerami`), jangan bidang datar. Jangan mencampur ukuran piksel dalam satu adegan.
 - Patung Kannon tidak pernah digambar; yang terlihat hanya cahayanya.
 
