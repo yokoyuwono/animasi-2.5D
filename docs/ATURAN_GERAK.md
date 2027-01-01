@@ -100,3 +100,9 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Kunci kamera (detik, x, y, zoom) ada di `JADWAL_` dalam `tools/video_kisah.py`; lintasannya dihaluskan, perubahan gerak paling besar sekitar 1 piksel video per frame (`cek`).
 - Narasi memakai pita gelap di sepertiga atas. Kalau benda penting ada di sana (naga), teks pindah ke bawah. Papan nama menunjuk benda dan tidak boleh menutup wajah atau narasi.
 - Benda yang runtuh atau mendarat bergerak sungguhan; jangan memudarkan dua gambar besar yang membuat latar tembus pandang.
+
+## 10. Tokoh kisah "yang datang sekop"
+- Dibuat oleh `tools/build_tokoh_pinjol.py` (kanvas 96x72, pivot (48, 72)); lembar konsep oleh `tools/pratinjau_pinjol.py`.
+- Danu, kurir: rambut belah tengah, syal kuning, jaket biru berpita pantul, kotak paket di punggung. Alis dan kedua mata selalu terlihat. Saat menggali kotaknya dilepas.
+- Si Penolong: depan ramah (topeng, uang), belakang jujur (kawat penopang lingkaran cahaya, tali topeng, retak, sekop). `asli` hanya dipakai setelah rahasianya terbuka.
+- Tidak memakai nama, logo, atau warna aplikasi pinjaman yang ada.

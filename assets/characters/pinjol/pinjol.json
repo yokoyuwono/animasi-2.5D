@@ -1,0 +1,102 @@
+{
+ "frame": {
+  "w": 96,
+  "h": 72
+ },
+ "pivot": {
+  "x": 48,
+  "y": 72
+ },
+ "tick_ms": 41.6667,
+ "characters": {
+  "danu": {
+   "file": "danu.png",
+   "clips": {
+    "diam": {
+     "row": 0,
+     "ticks": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      4
+     ],
+     "loop": true
+    },
+    "cemas": {
+     "row": 1,
+     "ticks": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      4
+     ],
+     "loop": true
+    },
+    "gali": {
+     "row": 2,
+     "ticks": [
+      5,
+      6,
+      4,
+      5,
+      5
+     ],
+     "loop": true
+    }
+   }
+  },
+  "penolong": {
+   "file": "penolong.png",
+   "clips": {
+    "depan": {
+     "row": 0,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "belakang": {
+     "row": 1,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "asli": {
+     "row": 2,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    }
+   }
+  }
+ }
+}
