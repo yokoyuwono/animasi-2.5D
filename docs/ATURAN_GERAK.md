@@ -119,3 +119,11 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Yang terkubur di dinding (koin, tagihan, ponsel) mulai muncul di bawah lantai pertama.
 - Adegan `atas`: besarkan lapisan `cincin0` sampai `cincin4` dengan laju berbeda untuk memberi rasa jatuh.
 - Tanah jatuh: `gumpal` (dekat permukaan) dan `gumpal_dalam` (di bawah y=800), masing-masing 3 ukuran x 4 putaran; `debu` 8 frame.
+
+### Benda kisah pinjol
+
+- Dibuat `tools/build_benda_pinjol.py` (13 benda, ukuran dan urutan layar di `benda.json`), diperiksa dengan `tools/pratinjau_benda_pinjol.py`.
+- Ujung tali selalu papan pijakan kayu. Jangan pernah berbentuk lingkaran atau simpul jerat.
+- Layar ponsel tanpa nama aplikasi; layar berangka memakai tulisan "simulasi". Angka berjalan: layar `tagihan_kosong` ditimpa `angka_besar`.
+- Uang adalah gambar karangan: tanpa tokoh, nilai, atau tulisan bank.
+- `kalender`: frame n*5 = hari n+1 diam, empat frame sesudahnya lembar terbalik.
