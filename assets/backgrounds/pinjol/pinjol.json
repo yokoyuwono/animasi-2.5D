@@ -1,0 +1,162 @@
+{
+ "size": [
+  320,
+  360
+ ],
+ "view": [
+  180,
+  320
+ ],
+ "origin": [
+  70,
+  20
+ ],
+ "ground_y": 260,
+ "scenes": {
+  "gang": [
+   {
+    "file": "gang_0_langit.png",
+    "parallax": 0.1
+   },
+   {
+    "file": "gang_1_kota.png",
+    "parallax": 0.25
+   },
+   {
+    "file": "gang_2_atap.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "gang_3_gang.png",
+    "parallax": 1
+   },
+   {
+    "file": "gang_4_depan.png",
+    "parallax": 1.5
+   }
+  ],
+  "kamar": [
+   {
+    "file": "kamar_0_dinding.png",
+    "parallax": 0.8
+   },
+   {
+    "file": "kamar_1_lantai.png",
+    "parallax": 1
+   }
+  ],
+  "lubang": [
+   {
+    "file": "lubang_0_langit.png",
+    "parallax": 0.1
+   },
+   {
+    "file": "lubang_1_kota.png",
+    "parallax": 0.25
+   },
+   {
+    "file": "lubang_2_atap.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "lubang_3_pagar.png",
+    "parallax": 0.8
+   },
+   {
+    "file": "lubang_4_dinding.png",
+    "parallax": 1
+   },
+   {
+    "file": "lubang_5_tanah.png",
+    "parallax": 1
+   },
+   {
+    "file": "lubang_6_batu.png",
+    "parallax": 1.25
+   }
+  ],
+  "atas": [
+   {
+    "file": "atas_0_langit.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "atas_1_cincin0.png",
+    "parallax": 0.58
+   },
+   {
+    "file": "atas_2_cincin1.png",
+    "parallax": 0.68
+   },
+   {
+    "file": "atas_3_cincin2.png",
+    "parallax": 0.8
+   },
+   {
+    "file": "atas_4_cincin3.png",
+    "parallax": 0.92
+   },
+   {
+    "file": "atas_5_cincin4.png",
+    "parallax": 1.1
+   }
+  ]
+ },
+ "props": {
+  "gumpal": {
+   "w": 28,
+   "h": 28,
+   "frames": 12
+  },
+  "gumpal_dalam": {
+   "w": 28,
+   "h": 28,
+   "frames": 12
+  },
+  "debu": {
+   "w": 64,
+   "h": 40,
+   "frames": 8
+  }
+ },
+ "lubang": {
+  "tinggi": 1560,
+  "lantai": [
+   540,
+   870,
+   1240
+  ],
+  "ruang": [
+   [
+    260,
+    540,
+    92,
+    228
+   ],
+   [
+    540,
+    556,
+    130,
+    228
+   ],
+   [
+    556,
+    870,
+    112,
+    242
+   ],
+   [
+    870,
+    886,
+    112,
+    194
+   ],
+   [
+    886,
+    1240,
+    82,
+    204
+   ]
+  ]
+ }
+}

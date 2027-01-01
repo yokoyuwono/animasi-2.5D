@@ -106,3 +106,13 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Danu, kurir: rambut belah tengah, syal kuning, jaket biru berpita pantul, kotak paket di punggung. Alis dan kedua mata selalu terlihat. Saat menggali kotaknya dilepas.
 - Si Penolong: depan ramah (topeng, uang), belakang jujur (kawat penopang lingkaran cahaya, tali topeng, retak, sekop). `asli` hanya dipakai setelah rahasianya terbuka.
 - Tidak memakai nama, logo, atau warna aplikasi pinjaman yang ada.
+
+### Latar kisah pinjol
+
+- Dibuat `tools/build_latar_pinjol.py`, diperiksa dengan `tools/pratinjau_latar_pinjol.py gambar` dan `turun`.
+- Empat adegan: `gang` (sore), `kamar` (malam), `lubang` (tinggi 1560 px), `atas` (mulut lubang dilihat dari dasar).
+- Lubang: bibir di y=260, lantai pinjaman 1, 2, 3 di y=540, 870, 1240. Kamera hanya bergerak turun sampai adegan penutup.
+- Makin dalam makin gelap dan kebiruan; jingga hanya dekat permukaan. Danu tetap titik paling terang di dasar.
+- Yang terkubur di dinding (koin, tagihan, ponsel) mulai muncul di bawah lantai pertama.
+- Adegan `atas`: besarkan lapisan `cincin0` sampai `cincin4` dengan laju berbeda untuk memberi rasa jatuh.
+- Tanah jatuh: `gumpal` (dekat permukaan) dan `gumpal_dalam` (di bawah y=800), masing-masing 3 ukuran x 4 putaran; `debu` 8 frame.
