@@ -23,4 +23,15 @@ for i, f in enumerate(W, 1):
     cek(bool(terang) and max(terang)-min(terang) <= 4, f"walk {i}: bot jauh tidak lebih gelap dari bot dekat")
     if gesper: cek(sum(terang)/max(1, len(terang)) > sum(gesper)/len(gesper), f"walk {i}: ujung bot dekat menunjuk ke belakang")
     cek(kepala(f, i in (1, 4)) == kepala(src[0]), f"walk {i}: naik turun badan salah")
-print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))} frame sesuai aturan"); sys.exit(bool(gagal))
+# Hana: aturan yang sama, tanpa pemeriksaan kepala dan bot khusus Raka
+from build_hana_chibi import OUT as HANA, KR2
+hm = json.loads((HANA/"hana_chibi.json").read_text()); hs = Image.open(HANA/"hana_chibi_sheet.png").convert("RGBA"); nh = 0
+cek(all(hm[k] == meta[k] for k in ("pivot", "walk_px_per_s", "frame", "tick_ms")) and hm["clips"]["walk"] == meta["clips"]["walk"], "hana: pivot atau tempo berbeda dari Raka")
+for n, c in hm["clips"].items():
+    for i in range(len(c["ticks"])):
+        f = hs.crop((i*64, c["row"]*64, i*64+64, c["row"]*64+64)); b = f.getbbox(); nh += 1
+        cek(b[3] == 64, f"hana {n} {i+1}: telapak tidak di garis tanah"); cek(b[0] > 0 and b[1] > 0 and b[2] < 64, f"hana {n} {i+1}: terpotong tepi kanvas {b}")
+        cek({k for _, k in f.getcolors(4096)} <= warna, f"hana {n} {i+1}: ada warna di luar palet Raka")
+        if n == "walk":
+            jauh = any(k == KR2 and x >= 46 and 38 <= y <= 50 for (x, y), k in px(f).items()); cek(jauh == (i in (0, 1, 5)), f"hana walk {i+1}: lengan jauh salah lapisan")
+print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))+nh} frame sesuai aturan"); sys.exit(bool(gagal))

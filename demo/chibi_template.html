@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Coba Raka chibi</title>
-<meta name="claude:search" content="Demo interaktif karakter pixel art 64x64 bergaya JRPG. Pemain menggerakkan karakter ke kiri dan kanan di depan latar paralaks Asakusa, Tokyo saat senja, lalu menekan tombol untuk ekspresi senang. Ada pengatur kecepatan putar.">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Coba Raka dan Hana</title>
+<meta name="claude:search" content="Demo interaktif dua karakter pixel art 64x64 bergaya JRPG, Raka dan Hana, yang bisa diganti dengan satu tombol. Pemain menggerakkan karakter ke kiri dan kanan di depan latar paralaks Asakusa, Tokyo saat senja, lalu menekan tombol untuk ekspresi senang. Ada pengatur kecepatan putar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#2b1a3a;color:#fbe8c4;color-scheme:dark;font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column}
@@ -11,12 +11,12 @@ button{flex:1 1 90px;min-height:52px;border:0;border-radius:6px;background:#2670
 button:active,button[aria-pressed=true]{background:#c22f33}:focus-visible{outline:3px solid #f9b634;outline-offset:2px}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap"></head><body>
 <canvas id="c" role="img" aria-label="Raka di jalan Asakusa saat senja, dengan gerbang Kaminarimon, pagoda, dan Skytree"></canvas>
-<main><h1>Coba Raka chibi</h1>
-<div><button id="kiri">Kiri</button><button id="kanan">Kanan</button><button id="senang">Senang</button><button id="lambat" aria-pressed="false">Gerak lambat</button></div>
-<p>Tahan Kiri atau Kanan untuk berjalan. Di keyboard: panah atau A/D, dan spasi untuk senang.</p></main>
+<main><h1>Coba Raka dan Hana</h1>
+<div><button id="kiri">Kiri</button><button id="kanan">Kanan</button><button id="senang">Senang</button><button id="ganti">Pakai Hana</button><button id="lambat" aria-pressed="false">Gerak lambat</button></div>
+<p>Tahan Kiri atau Kanan untuk berjalan. Di keyboard: panah atau A/D, spasi untuk senang, C untuk ganti karakter.</p></main>
 <script>{
-const M=/*META*/,B=/*LATAR*/,img=new Image(),c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
-const H=B.tile.h,T=B.tile.w,hold={};let W=200,x=0,dir=1,clip='idle',fr=0,tk=0,last=0,slow=1,cam=0;
+const CH=/*CHARS*/,B=/*LATAR*/,c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
+const H=B.tile.h,T=B.tile.w,hold={};let W=200,x=0,dir=1,who=0,M=CH[0].meta,clip='idle',fr=0,tk=0,last=0,slow=1,cam=0;
 const size=()=>{W=Math.max(100,Math.round(H*c.clientWidth/c.clientHeight));c.width=W;c.height=H};new ResizeObserver(size).observe(c);size();
 const set=n=>{if(clip!==n){clip=n;fr=tk=0}},R=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(a),Math.round(b),w,h)},rnd=n=>{const s=Math.sin(n*91.7)*4375.5;return s-Math.floor(s)};
 let now=0;const mod=(a,n)=>((a%n)+n)%n;
@@ -27,7 +27,7 @@ function petals(o,n,sp,size,col){const P=W+20;for(let k=0;k<n;k++){const t=now/1
 function draw(){const o=Math.round(cam),y=B.ground_y,cx=Math.round(x)-o;
  for(const l of B.layers)if(!l.front)layer(l,o);vending(o);petals(o,14,.7,1,'#f5c4c6');
  R(cx-14,y-2,28,4,'#6d587c');R(cx-11,y-3,22,6,'#6d587c');
- g.save();g.translate(cx,0);g.scale(dir,1);g.drawImage(img,fr*64,M.clips[clip].row*64,64,64,-M.pivot.x,y-64,64,64);g.restore();
+ g.save();g.translate(cx,0);g.scale(dir,1);g.drawImage(CH[who].img,fr*64,M.clips[clip].row*64,64,64,-M.pivot.x,y-64,64,64);g.restore();
  petals(o,8,1.1,2,'#f3b3c0');for(const l of B.layers)if(l.front)layer(l,o)}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=now=t;const v=(hold.kanan?1:0)-(hold.kiri?1:0);
@@ -36,12 +36,13 @@ function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=now=t;const v=(hol
  const k=M.clips[clip];if(!(still&&clip==='idle'))tk+=dt*1e3/M.tick_ms;
  while(tk>=k.ticks[fr]){tk-=k.ticks[fr];if(++fr>=k.ticks.length){fr=0;if(!k.loop){set('idle');break}}}
  draw();requestAnimationFrame(loop)}
+const swap=()=>{who=1-who;M=CH[who].meta;clip='';set('idle');$('ganti').textContent='Pakai '+CH[1-who].name;c.setAttribute('aria-label',c.getAttribute('aria-label').replace(/^\S+/,CH[who].name))};
 const happy=()=>{clip='';set('senang')};
 for(const d of['kiri','kanan']){const b=$(d);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);hold[d]=1});for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>hold[d]=0);b.addEventListener('contextmenu',e=>e.preventDefault())}
 const K={ArrowLeft:'kiri',a:'kiri',A:'kiri',ArrowRight:'kanan',d:'kanan',D:'kanan'};
-addEventListener('keydown',e=>{if(K[e.key]){hold[K[e.key]]=1;e.preventDefault()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)happy()}});
+addEventListener('keydown',e=>{if(K[e.key]){hold[K[e.key]]=1;e.preventDefault()}else if((e.key==='c'||e.key==='C')&&!e.repeat&&!e.ctrlKey&&!e.metaKey)swap();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)happy()}});
 addEventListener('keyup',e=>{if(K[e.key])hold[K[e.key]]=0});addEventListener('blur',()=>hold.kiri=hold.kanan=0);
-$('senang').addEventListener('click',happy);$('lambat').addEventListener('click',e=>{slow=slow===1?.25:1;e.currentTarget.setAttribute('aria-pressed',slow<1)});
+$('ganti').addEventListener('click',swap);$('senang').addEventListener('click',happy);$('lambat').addEventListener('click',e=>{slow=slow===1?.25:1;e.currentTarget.setAttribute('aria-pressed',slow<1)});
 const load=(i,u)=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});
-Promise.all([load(img,'data:image/png;base64,/*SHEET*/'),...B.layers.map(l=>load(l.img=new Image(),l.src))]).then(()=>{x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
+Promise.all([...CH.map(k=>load(k.img=new Image(),k.src)),...B.layers.map(l=>load(l.img=new Image(),l.src))]).then(()=>{x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
 }</script></body></html>

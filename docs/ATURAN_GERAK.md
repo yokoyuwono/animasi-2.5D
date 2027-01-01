@@ -1,6 +1,6 @@
-# Aturan gerak Raka chibi
+# Aturan gerak karakter chibi (Raka dan Hana)
 
-Acuan: klip `walk` di `assets/characters/raka_chibi/`. Berlaku untuk semua klip baru karakter ini.
+Acuan: klip `walk` di `assets/characters/raka_chibi/`. Berlaku untuk semua klip baru Raka dan Hana.
 Periksa dengan `python3 tools/cek_aturan.py` sebelum commit.
 
 ## 1. Sisi dekat dan jauh
@@ -49,3 +49,8 @@ jadi bot dekat harus dibalik; kalau tidak, langkahnya terbaca mundur. Bot jauh s
 ## 6. Klip baru
 Gerakan yang melewati batas 64x64 (lompat, pukul ke atas) memakai kanvas lebih besar dengan ukuran karakter tetap.
 Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan hanya wajib untuk jalan dan lari.
+
+## 7. Khusus Hana
+- Pivot, tempo jalan, langkah kaki, arah bot dan palet sama dengan Raka. Sisi dekat = lengan kimono di sisi rambut panjang.
+- Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas.
+- Rambut, ekor pita dan rok berayun lebih lambat dari badan. Jangan ada bagian yang menyentuh tepi kanvas, kecuali telapak.

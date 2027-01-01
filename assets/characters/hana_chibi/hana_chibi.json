@@ -1,0 +1,67 @@
+{
+ "spec": "px64/1.0",
+ "character": "hana_chibi",
+ "frame": {
+  "w": 64,
+  "h": 64
+ },
+ "tick_ms": 41.6667,
+ "pivot": {
+  "x": 34,
+  "y": 64
+ },
+ "mirror": {
+  "w": "e"
+ },
+ "walk_px_per_s": 36,
+ "clips": {
+  "idle": {
+   "row": 0,
+   "ticks": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    4,
+    8
+   ],
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "ticks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "loop": true
+  },
+  "senang": {
+   "row": 2,
+   "ticks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "loop": false
+  }
+ }
+}

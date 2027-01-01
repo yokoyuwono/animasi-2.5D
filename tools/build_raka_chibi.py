@@ -108,9 +108,3 @@ def build():
 
 if __name__ == "__main__":
     for n, (F, t, _) in build().items(): print(n, len(F), "frame", round(sum(t)/24, 2), "detik")
-    import base64
-    root = OUT.parents[2]; bg = root/"assets/backgrounds/asakusa"; t = (root/"demo/chibi_template.html").read_text()
-    b64 = lambda p: base64.b64encode(p.read_bytes()).decode(); latar = json.loads((bg/"asakusa.json").read_text())
-    for l in latar["layers"]: l["src"] = "data:image/png;base64,"+b64(bg/l.pop("file"))
-    for k, v in (("META", (OUT/"raka_chibi.json").read_text().strip()), ("LATAR", json.dumps(latar)), ("SHEET", b64(OUT/"raka_chibi_sheet.png"))): t = t.replace(f"/*{k}*/", v)
-    (root/"demo/chibi.html").write_text(t)

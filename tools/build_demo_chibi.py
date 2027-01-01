@@ -1,0 +1,13 @@
+"""Rakit demo/chibi.html dari templat, lembar sprite Raka dan Hana, serta latar Asakusa."""
+import base64, json
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent; BG = R/"assets/backgrounds/asakusa"
+def uri(p): return "data:image/png;base64,"+base64.b64encode(p.read_bytes()).decode()
+def tokoh(nama):
+    d = R/f"assets/characters/{nama.lower()}_chibi"; f = f"{nama.lower()}_chibi"
+    return {"name": nama, "meta": json.loads((d/f"{f}.json").read_text()), "src": uri(d/f"{f}_sheet.png")}
+latar = json.loads((BG/"asakusa.json").read_text())
+for l in latar["layers"]: l["src"] = uri(BG/l.pop("file"))
+t = (R/"demo/chibi_template.html").read_text()
+for k, v in (("CHARS", [tokoh("Raka"), tokoh("Hana")]), ("LATAR", latar)): t = t.replace(f"/*{k}*/", json.dumps(v))
+(R/"demo/chibi.html").write_text(t)
