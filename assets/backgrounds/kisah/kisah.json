@@ -87,6 +87,10 @@
    {
     "file": "hutan_3_tanah.png",
     "parallax": 1
+   },
+   {
+    "file": "hutan_4_batang.png",
+    "parallax": 1.5
    }
   ],
   "kamar": [
@@ -119,6 +123,10 @@
    {
     "file": "perang_3_tanah.png",
     "parallax": 1
+   },
+   {
+    "file": "perang_4_pohon.png",
+    "parallax": 1.5
    }
   ],
   "altar": [

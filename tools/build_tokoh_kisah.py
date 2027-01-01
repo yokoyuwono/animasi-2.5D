@@ -1,9 +1,10 @@
 """Tokoh kisah Senso-ji (dua nelayan, kepala desa, biksu, dua anak). Kanvas 96x72, pivot (48,72), hadap kanan.
 Urutan lapisan dan sisi dekat/jauh mengikuti docs/ATURAN_GERAK.md."""
-import json, math
+import json, math, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 from build_hana_chibi import MATA
+import tokoh_nelayan_kakak as kakak
 OUT = Path(__file__).resolve().parent.parent/"assets/characters/kisah"
 W, H, OX, OY = 96, 72, 12, 8
 def C(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))+(255,)
@@ -93,7 +94,7 @@ def _lepas(P):
     for (x, y), c in P.items():
         if 0 <= x+OX < W and 0 <= y+OY < H: im.putpixel((x+OX, y+OY), c)
     return im
-def orang(n, dekat, jauh, bob=0, m=0, kaki=((0, 0), (0, 0)), mata="buka", kepala_=(0, 0), alat=None, lutut=0):
+def kerangka(n, dekat, jauh, bob=0, m=0, kaki=((0, 0), (0, 0)), mata="buka", kepala_=(0, 0), alat=None, lutut=0):
     """dekat/jauh = (siku, tangan) relatif bahu. m = condong badan. lutut 1 = berlutut, 2 = sujud."""
     g = GAYA[n]; F = Fig(); p = g.get("pendek", 0); b = bob+p; k, k2 = g["kulit"]; a, a2, a3 = map(C, g["baju"]); s = C(g["sabuk"])
     if lutut: b += 11
@@ -134,24 +135,27 @@ def tidur(i):
     s.put(bentuk([(26, 62), (26, 46-n), (34, 42-n), (50, 43-n), (66, 46), (78, 50), (79, 62)], C("#4f6f8c"), [([(26, 62), (26, 55), (79, 58), (79, 62)], C("#35506e")), (["-", (34, 43-n), (50, 44-n)], C("#7fa0b8")), (["-", (27, 46-n), (27, 61)], C("#f6e2bf")), (["-", (28, 46-n), (28, 61)], C("#f6e2bf"))]))
     im.alpha_composite(s.im); return im
 def dayung_alat(h, hi):
-    (hx, hy) = h; return ("depan", garis([(hx-9, hy-16), (hx+13, hy+24)], 2, C("#93603f"), C("#6b3d38")))
+    (hx, hy) = h; return ("depan", garis([(hx-4, hy-7), (hx+13, hy+24)], 2, C("#93603f"), C("#6b3d38")))
 
 def klip():
     K = {}
+    def orang(n, dekat, jauh, bob=0, m=0, kaki=((0, 0), (0, 0)), mata="buka", kepala_=(0, 0), alat=None, lutut=0, fase=0.0, amp=1.0):
+        if n == "nelayan_a": return kakak.gambar(sys.modules[__name__], W, H, OX, OY, dekat, jauh, bob, m, kaki, mata, fase, amp, alat)
+        return kerangka(n, dekat, jauh, bob, m, kaki, mata, kepala_, alat, lutut)
     for n in ("nelayan_a", "nelayan_b"):
         D = []
         for i in range(8):
-            t = math.tau*i/8; x, y = round(4*math.cos(t)), round(2*math.sin(t)); D.append(orang(n, ((3, 5), (13+x, 5+y)), ((0, 5), (3+x, 1+y)), (1 if y > 0 else 0), 3*math.cos(t), mata="kedip" if i == 6 else "buka", alat=dayung_alat((40+x, 44+y), 0)))
+            t = math.tau*i/8; x, y = round(4*math.cos(t)), round(2*math.sin(t)); D.append(orang(n, ((3, 5), (13+x, 5+y)), ((0, 5), (3+x, 1+y)), (1 if y > 0 else 0), 3*math.cos(t), mata="kedip" if i == 6 else "buka", alat=dayung_alat((40+x, 44+y), 0), fase=i/8))
         K[n, "dayung"] = (D, [4]*8, True)
-        G = [(((-4, 4), (-9, 7)), ((-6, 4), (-14, 6)), 1, -4, "buka"), (((-5, 3), (-12, 4)), ((-8, 3), (-16, 3)), 2, -8, "kuat"), (((-3, -3), (-6, -11)), ((-6, -4), (-9, -12)), 0, -3, "kuat"), (((5, -4), (11, -10)), ((4, -4), (10, -11)), 0, 5, "kuat"),
+        G = [(((-4, 4), (-9, 7)), ((-6, 4), (-14, 6)), 1, -4, "buka"), (((-5, 3), (-12, 4)), ((-8, 3), (-16, 3)), 2, -8, "kuat"), (((-3, -3), (-6, -11)), ((-6, -4), (-9, -12)), 0, -3, "kuat"), (((5, -2), (14, -5)), ((4, -4), (12, -10)), 0, 5, "kuat"),
              (((6, 0), (15, -3)), ((5, -1), (13, -4)), 1, 9, "buka"), (((6, 2), (15, 1)), ((5, 1), (13, 0)), 1, 8, "buka"), (((5, 4), (12, 5)), ((3, 4), (9, 5)), 0, 4, "buka"), (((3, 5), (8, 8)), ((2, 5), (5, 8)), 0, 1, "buka")]
-        K[n, "lempar"] = ([orang(n, a, b, q, m, mata=e) for a, b, q, m, e in G], [5, 7, 3, 2, 3, 5, 5, 6], False)
+        K[n, "lempar"] = ([orang(n, a, b, q, m, mata=e, fase=i/5, amp=1.6) for i, (a, b, q, m, e) in enumerate(G)], [5, 7, 3, 2, 3, 5, 5, 6], False)
         T = []
         for i in range(8):
-            u = math.sin(math.tau*i/8); T.append(orang(n, ((4, 4), (round(10+5*u), round(3-u))), ((3, 4), (round(6-5*u), round(3+u))), i % 4 // 2, -5-round(2*abs(u)), mata="kuat", kaki=((-2, 0), (2, 0))))
+            u = math.sin(math.tau*i/8); T.append(orang(n, ((4, 4), (round(10+5*u), round(3-u))), ((3, 4), (round(6-5*u), round(3+u))), i % 4 // 2, -5-round(2*abs(u)), mata="kuat", kaki=((-2, 0), (2, 0)), fase=i/4, amp=1.4))
         K[n, "tarik"] = (T, [3]*8, True)
-        K[n, "kaget"] = ([orang(n, ((-4, 0), (-7, -9+j)), ((5, 0), (9, -9+j)), j, -3, mata="kaget") for j in (1, 0, 1, 1)], [3, 4, 4, 4], True)
-        K[n, "diam"] = ([orang(n, ((-1, 5), (1, 10)), ((1, 5), (2, 10)), i // 2, 0, mata="kedip" if i == 3 else "buka") for i in range(4)], [8, 8, 8, 4], True)
+        K[n, "kaget"] = ([orang(n, ((-4, 0), (-7, -9+j)), ((5, 0), (9, -9+j)), j, -3, mata="kaget", fase=i/4, amp=1.8) for i, j in enumerate((1, 0, 1, 1))], [3, 4, 4, 4], True)
+        K[n, "diam"] = ([orang(n, ((-1, 5), (1, 10)), ((1, 5), (2, 10)), i % 4 // 2, 0, mata="kedip" if i == 7 else "buka", fase=i/8) for i in range(8)], [7]*7+[4], True)
     n = "kepala_desa"; st = [(4, 0), (1, 0), (-2, 0), (-4, 1), (0, 2), (4, 1)]; sw = (-5, -2, 3, 6, 3, -2)
     K[n, "jalan"] = ([orang(n, ((sw[i]//2, 5), (sw[i], 9-abs(sw[i])//4)), ((-sw[i]//2, 5), (-sw[i], 9)), (1, 0, 0)[i % 3], 1, (st[i], st[(i+3) % 6])) for i in range(6)], [4]*6, True)
     K[n, "diam"] = ([orang(n, ((3, 5), (8, 4)), ((1, 5), (-1, 5)), i // 2, 0, mata="kedip" if i == 3 else "buka") for i in range(4)], [8, 8, 8, 4], True)
@@ -173,4 +177,4 @@ def build():
             M[n]["clips"][c] = {"row": r, "ticks": t, "loop": loop}
         s.save(OUT/f"{n}.png", optimize=True)
     (OUT/"kisah.json").write_text(json.dumps({"frame": {"w": W, "h": H}, "pivot": {"x": 48, "y": 72}, "tick_ms": 41.6667, "characters": M}, indent=1)+"\n")
-if __name__ == "__main__": build()
+if __name__ == "__main__": sys.modules["build_tokoh_kisah"] = sys.modules[__name__]; build()
