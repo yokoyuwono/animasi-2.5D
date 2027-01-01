@@ -88,6 +88,7 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Sederhana harus terlihat disengaja: tiap tokoh digambar khusus (`tools/tokoh_nelayan_kakak.py`, `tools/tokoh_pendukung.py`), bukan ganti warna dari satu kerangka.
   Wajah, garis tepi, dan kehalusan gerak setara tokoh utama. Bandingkan berdampingan dengan Raka dan Hana; angka hanya alat bantu.
 - Pose berbaring: telentang dilihat dari samping, wajah ke atas (satu mata, hidung di garis atas), tangan di dalam selimut. Kepala, leher, bahu dan badan menyambung; bantal tipis, tanpa celah latar antara dagu dan selimut.
+- Biksu `tidur`, `bangun`, `doa` memakai ranjang yang sama dan disambung di posisi yang sama: alas, bantal dan kaki diam, selimut melorot dari dada ke pinggang. Lengan selalu keluar dari bahu sebagai massa padat.
 - Latar: bentuk diberi cahaya (`gumpal`, `semak`, `genting`, `jerami`), jangan bidang datar. Jangan mencampur ukuran piksel dalam satu adegan.
 - Patung Kannon tidak pernah digambar; yang terlihat hanya cahayanya.
 

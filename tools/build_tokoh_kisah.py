@@ -68,8 +68,10 @@ def klip():
     K[n, "sujud"] = ([D(((7, 5), (21, 6)), ((1, 5), (3, 9)), tongkat=(1, 2)), D(((3, 4), (9, -2)), ((4, 4), (10, -1)), 0, -2, mata="kaget", tongkat=None), D(((4, 5), (12, 3)), ((4, 4), (10, 3)), 0, 1, mata="buka", tahap=1), D(((4, 5), (12, 5)), ((4, 4), (11, 5)), 0, 5, mata="kedip", tahap=1),
                       D(None, None, mata="kedip", tahap=2), D(None, None, mata="kedip", tahap=2, fase=.5)], [6, 7, 8, 6, 14, 14], False)
     n = "biksu"; B = lambda *a, **k: lain.biksu(MD, *a, **k); K[n, "tidur"] = ([lain.biksu_tidur(MD, i) for i in range(4)], [12]*4, True); P = (((5, 5), (15, 3)), ((2, 4), (-1, 3)))
-    K[n, "bangun"] = ([B(((-4, 5), (-8, 11)), ((4, 4), (9, 8)), 0, -5, mata="kaget"), B(((-4, 5), (-8, 10)), ((4, 4), (9, 7)), 1, -3, mata="kaget"), B(((4, 5), (11, 6)), ((4, 4), (9, 7)), 0, 0, mata="buka"), B(*P, 0, 1, doa=True)], [5, 8, 8, 20], False)
-    K[n, "doa"] = ([B(*P, 0, i, doa=True) for i in (0, 1, 3, 1)], [12, 8, 16, 8], True)
+    lap = ((1, 6), (9, 10)), ((3, 5), (8, 9))                         # tangan di pangkuan
+    K[n, "bangun"] = ([lain.biksu_tidur(MD, 0, True), lain.biksu_bangkit(MD, 33, 55, "kaget", .5), lain.biksu_bangkit(MD, 41, 49, "kaget", .85), B(*lap, -6, 4, mata="kaget", selimut=1), B(*lap, -4, -1, mata="kaget", selimut=1),
+                       B(*lap, -4, 0, selimut=1), B(((3, 5), (11, 7)), ((2, 4), (-1, 3)), -5, 0, mata="buka", selimut=1), B(*P, -5, 0, doa=True, selimut=1)], [7, 3, 3, 4, 14, 3, 7, 20], False)
+    K[n, "doa"] = ([B(*P, -5, i, doa=True, selimut=1) for i in (0, 1, 3, 1)], [12, 8, 16, 8], True)
     for n in ("anak_a", "anak_b"):
         A = lambda *a, **k: lain.anak(MD, n[-1], *a, **k)
         K[n, "susun"] = ([A(a, b, q, m, mata=e, fase=i/6) for i, (a, b, q, m, e) in enumerate(((((3, 4), (8, 8)), ((3, 4), (8, 8)), 1, 3, "buka"), (((4, 4), (11, 8)), ((4, 4), (11, 9)), 2, 6, "buka"), (((4, 2), (11, 2)), ((4, 2), (11, 2)), 1, 3, "buka"), (((4, 0), (12, -3)), ((4, -1), (11, -6)), 0, 2, "buka"), (((4, 0), (13, -3)), ((4, -1), (12, -6)), -1, 4, "senang"), (((3, 3), (8, 4)), ((3, 3), (8, 4)), 0, 1, "senang")))], [5, 6, 4, 4, 7, 5], True)
