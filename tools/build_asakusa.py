@@ -1,4 +1,4 @@
-"""Latar paralaks Asakusa senja. Tinggi 180, telapak Raka di y=160. Tiap lapisan 720 px dan berulang tanpa sambungan."""
+"""Latar paralaks Asakusa senja. Potret 9:16 (180x320), telapak Raka di y=240. Tiap lapisan 720 px dan berulang tanpa sambungan."""
 import json, math, random
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -7,7 +7,18 @@ W, H, VW = 720, 180, 320
 FONT = "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf"
 GELAP, KAYU, KAYU2, MERAH, MERAH2, GENTENG, GENTENG2 = "#3b2c52", "#7d566c", "#9c6f7b", "#a8504f", "#7d3d4c", "#4f4a74", "#6c6793"
 TEAL, KRIM, LAMPU, SAK, SAK2, SAK3 = "#4a7c88", "#f3d9b8", "#ffd58a", "#c77f9f", "#e3a0b3", "#f5c4c6"
-def L(): im = Image.new("RGBA", (W, H)); return im, ImageDraw.Draw(im)
+OFF, TINGGI = 80, 320                      # adegan inti digambar di koordinat 0..180, lalu digeser 80 px ke bawah
+class Kuas:
+    """ImageDraw yang menggeser y sebesar OFF; y negatif = langit tambahan, y > 180 = jalan tambahan."""
+    def __init__(s, im): s.__dict__["d"] = ImageDraw.Draw(im)
+    def __setattr__(s, k, v): setattr(s.d, k, v)
+    def g(s, P): return [(x, y+OFF) for x, y in P] if isinstance(P[0], tuple) else [v+OFF if i % 2 else v for i, v in enumerate(P)]
+    def rectangle(s, P, **k): s.d.rectangle(s.g(P), **k)
+    def ellipse(s, P, **k): s.d.ellipse(s.g(P), **k)
+    def line(s, P, **k): s.d.line(s.g(P), **k)
+    def point(s, P, **k): s.d.point(s.g(P), **k)
+    def text(s, P, t, **k): s.d.text((P[0], P[1]+OFF), t, **k)
+def L(): im = Image.new("RGBA", (W, TINGGI)); return im, Kuas(im)
 def R(d, x, y, w, h, c): d.rectangle((x, y, x+w-1, y+h-1), fill=c)
 
 def atap(d, cx, y, a, b, h, c=GENTENG, c2=GENTENG2):
@@ -37,7 +48,15 @@ def langit():
     for i, c in enumerate(C): R(d, 0, i*h, W, H, c)
     mix = lambda a, b: "#"+"".join("%02x" % ((int(a[k:k+2], 16)+int(b[k:k+2], 16))//2) for k in (1, 3, 5))
     for i in range(1, 7): R(d, 0, i*h-3, W, 6, mix(C[i-1], C[i]))                            # pita peralihan
+    T = ["#3a3168", "#463a76", "#534684", "#605191"]
+    for i, c in enumerate(T): R(d, 0, -80+i*20, W, 20, c); i and R(d, 0, -82+i*20, W, 4, mix(T[i-1], c))
+    R(d, 0, -3, W, 6, mix(T[-1], C[0])); rnd = random.Random(5)
+    for _ in range(95):
+        x, y = rnd.randrange(W), -80+int(rnd.random()**1.5*100); R(d, x, y, 1, 1, rnd.choice(("#b9a8d6", "#8f80bd", "#f3e3d0")))
+        if rnd.random() < .1: d.point([(x-1, y), (x+1, y), (x, y-1), (x, y+1)], fill="#7d6fae")
     d.ellipse((58, 64, 104, 110), fill="#ffeec4")
+    for x, y, w in ((24, -34, 76), (112, -14, 60), (196, -44, 90), (380, -24, 80), (520, -40, 70), (610, 10, 66)):
+        R(d, x, y, w, 2, "#6f5c9c"); R(d, x+10, y-2, w//2, 2, "#8470ab"); R(d, x+w//3, y+2, w//2, 2, "#6f5c9c")
     for x, y, w in ((20, 30, 60), (150, 22, 80), (255, 52, 54), (118, 60, 40), (330, 34, 70)):
         R(d, x, y, w, 2, "#c98fae"); R(d, x+8, y-2, w//2, 2, "#e0a5b2"); R(d, x+w//3, y+2, w//2, 2, "#c98fae")
     return im
@@ -57,9 +76,9 @@ def menara():
         for y in range(top, bot):
             u = (y-top)/(bot-top); w = max(1, round(1+bw*u**2)); R(d, cx-w, y, 2*w, 1, col); d.point((cx-w, y), fill=hi)
             if w > 3 and y % 6 < 3: R(d, cx-w+2, y, 2*w-4, 1, hi)
-    rangka(100, 30, 140, 8, c, c2); R(d, 99, 8, 2, 24, c)                                     # Skytree
-    for y, w in ((46, 7), (47, 8), (48, 8), (49, 7), (50, 5), (34, 4), (35, 5), (36, 4)): R(d, 100-w, y, 2*w, 1, c2)
-    R(d, 93, 48, 14, 1, LAMPU); R(d, 96, 35, 8, 1, LAMPU)
+    rangka(100, 2, 140, 9, c, c2); R(d, 99, -36, 2, 40, c); R(d, 98, -14, 4, 18, c)                                     # Skytree
+    for y, w in ((30, 7), (31, 8), (32, 8), (33, 7), (34, 5), (12, 4), (13, 5), (14, 4)): R(d, 100-w, y, 2*w, 1, c2)
+    R(d, 93, 32, 14, 1, LAMPU); R(d, 96, 13, 8, 1, LAMPU)
     rangka(302, 40, 140, 17, "#b9626c", "#dd8c7c"); R(d, 301, 26, 2, 16, "#dd8c7c")               # Tokyo Tower
     R(d, 292, 88, 20, 5, "#f1d3c0"); R(d, 293, 90, 18, 1, "#b9626c"); R(d, 298, 62, 8, 3, "#f1d3c0")
     rnd = random.Random(11); x = 0
@@ -120,12 +139,18 @@ def lantai(d, rnd):
     for j, (y, h) in enumerate(((152, 6), (158, 9), (167, 13))):
         R(d, 0, y+h-1, W, 1, "#836c8c")
         for x in range(j*18 % 36, W, 36): R(d, x, y, 1, h, "#836c8c"); R(d, x+1, y, 34, 1, "#b79dab")
-    for _ in range(70): R(d, rnd.randrange(W), rnd.randrange(153, 179), 2, 1, SAK3)
+    for j, (y, h, p, c, hi) in enumerate(((180, 16, 48, "#9a8097", "#ab90a4"), (196, 20, 60, "#8d738d", "#9e839a"), (216, 24, 72, "#7e6682", "#8f768f"))):
+        R(d, 0, y, W, h, c); R(d, 0, y+h-1, W, 1, "#6a5474")                                  # lempeng makin besar ke arah pemain
+        for x in range(j*24 % p, W, p): R(d, x, y, 1, h, "#6a5474"); R(d, x+1, y, p-1, 1, hi)
+    for _ in range(130): R(d, rnd.randrange(W), rnd.randrange(153, 238), 2, 1, SAK3)
 def jalan():
     im, d = L(); rnd = random.Random(3)
     for y0 in (33, 43):
         for x in range(W): d.point((x, y0+round(16*math.sin(math.pi*((x-400) % 240)/240))), fill=GELAP)
-    for q in (160, 400, 640): R(d, q-2, 24, 4, 126, GELAP); R(d, q-14, 34, 28, 2, GELAP); R(d, q-10, 44, 20, 2, GELAP); R(d, q+2, 50, 7, 11, GELAP)
+    for x in range(W):                                                                        # untaian lampion pesta di antara tiang
+        u = (x-400) % 240; y = -40+round(26*math.sin(math.pi*u/240)); d.point((x, y), fill=GELAP)
+        if u % 24 == 12: n = u//24 % 2; lampion(d, x, y+2, 11, 13, "#c9503f" if n else "#e3a24e", "#ef8a5c" if n else "#ffdf9c"); R(d, x, y+15, 1, 3, KRIM)
+    for q in (160, 400, 640): R(d, q-2, -44, 4, 194, GELAP); R(d, q-3, -46, 6, 3, GENTENG2); R(d, q-14, 34, 28, 2, GELAP); R(d, q-10, 44, 20, 2, GELAP); R(d, q+2, 50, 7, 11, GELAP)
     for x in range(0, W, 12): R(d, x, 128, 3, 22, KAYU2)                                        # pagar di celah
     R(d, 0, 131, W, 3, KAYU); R(d, 0, 141, W, 3, KAYU)
     pohon(d, 92, 108, 11, rnd); pohon(d, 548, 98, 20, rnd); pohon(d, 690, 104, 13, rnd)
@@ -175,9 +200,9 @@ def depan():
     im, d = L(); c = "#33264b"
     for x0 in (-60, 300, 660):
         for i in range(110):
-            y = round(4+10*math.sin(i/30)); R(d, x0+i, y, 1, 4-(i > 60)-(i > 90), c)
+            y = round(-76+10*math.sin(i/30)); R(d, x0+i, y, 1, 4-(i > 60)-(i > 90), c)
         rnd = random.Random(x0 % W)
-        B = [(x0+rnd.randint(10, 112), rnd.randint(1, 19), rnd.randint(3, 6)) for _ in range(24)]
+        B = [(x0+rnd.randint(10, 112), rnd.randint(-79, -60), rnd.randint(3, 6)) for _ in range(24)]
         for col, o in (("#6f4474", 0), ("#8f5686", 1), ("#b0709a", 3)):
             for x, y, q in B:
                 if q-o > 0: d.ellipse((x-q+o-o//2, y-q, x+q-o-o//2, y+q-2*o), fill=col)
@@ -190,5 +215,5 @@ def main():
         im = f(); im.save(OUT/f"lapis_{i}.png", optimize=True); M.append({"file": f"lapis_{i}.png", "name": n, "speed": p, "front": p > 1})
     M[4]["scene"] = "jalan"; kuil().save(OUT/"lapis_4_kuil.png", optimize=True)
     M.insert(5, {"file": "lapis_4_kuil.png", "name": "Halaman kuil", "speed": 1, "front": False, "scene": "kuil"})
-    (OUT/"asakusa.json").write_text(json.dumps({"tile": {"w": W, "h": H}, "ground_y": 160, "layers": M}, indent=1)+"\n")
+    (OUT/"asakusa.json").write_text(json.dumps({"tile": {"w": W, "h": TINGGI}, "off": OFF, "ground_y": 160+OFF, "layers": M}, indent=1)+"\n")
 if __name__ == "__main__": main()

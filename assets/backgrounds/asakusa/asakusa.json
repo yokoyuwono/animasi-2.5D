@@ -1,9 +1,10 @@
 {
  "tile": {
   "w": 720,
-  "h": 180
+  "h": 320
  },
- "ground_y": 160,
+ "off": 80,
+ "ground_y": 240,
  "layers": [
   {
    "file": "lapis_0.png",

@@ -44,14 +44,15 @@ def papan(d, cx, y, t):
     w = lebar(t)+22; x = cx-w//2; R(d, x, y, w, 15, TINTA); R(d, x+1, y+1, w-2, 13, EMAS); R(d, x+2, y+2, w-4, 11, TINTA); R(d, x+3, y+3, w-6, 9, "#4a1d3f")
     for q in (x+6, x+w-9): R(d, q, y+6, 3, 3, EMAS); d.point((q+1, y+7), fill=TINTA)
     tulis(d, cx-lebar(t)//2, y+4, t, "#fbe0a0", "#7a3a3c")
-def tombol(d, x, y, w, t, mode="biasa"):
+def tombol(d, x, y, w, t, mode="biasa", h=15):
     """biasa, pilih, tekan: bentuk papan doa (ema)."""
     dy = 1 if mode == "tekan" else 0; c, hi, lo, tx = {"biasa": ("#c98f62", "#e6b583", "#93603f", TINTA), "pilih": (PERNIS, TERANG, MERAH2, "#fff3d6"), "tekan": (MERAH2, MERAH2, "#5a2238", KRIM)}[mode]
-    if not dy: R(d, x+1, y+14, w-2, 1, TINTA)
-    R(d, x+1, y+dy, w-2, 14, EMAS if mode == "pilih" else TINTA); R(d, x, y+1+dy, w, 12, EMAS if mode == "pilih" else TINTA)
-    R(d, x+1, y+1+dy, w-2, 12, c); R(d, x+1, y+1+dy, w-2, 1, hi); R(d, x+1, y+12+dy, w-2, 1, lo)
-    tulis(d, x+(w-lebar(t))//2+(4 if mode == "pilih" else 0), y+4+dy, t, tx)
-    if mode == "pilih": sakura(d, x+8, y+7)
+    k = h-1; tepi = EMAS if mode == "pilih" else TINTA
+    if not dy: R(d, x+1, y+k, w-2, 1, TINTA)
+    R(d, x+1, y+dy, w-2, k, tepi); R(d, x, y+1+dy, w, k-2, tepi)
+    R(d, x+1, y+1+dy, w-2, k-2, c); R(d, x+1, y+1+dy, w-2, 1, hi); R(d, x+1, y+k-2+dy, w-2, 1, lo)
+    tulis(d, x+(w-lebar(t))//2+(4 if mode == "pilih" else 0), y+(k-6)//2+dy, t, tx)
+    if mode == "pilih": sakura(d, x+8, y+k//2)
 def sakura(d, x, y, c=SAK3):
     G = ("...##...", "..####..", "##.##.##", "###**###", ".##**##.", "..####..", ".##..##.", ".##..##.")
     for j, r in enumerate(G):
@@ -68,15 +69,15 @@ def lampion_gantung(d, x, y):
 
 LAP = [(p, f()) for _, p, f in B.LAPIS]
 def dunia(cam, w=320, depan=True):
-    o = Image.new("RGBA", (w, 180))
+    o = Image.new("RGBA", (w, B.TINGGI))
     for p, im in LAP:
         if p > 1 and not depan: continue
-        k = round(p*cam) % 720; o.alpha_composite(im.crop((k, 0, min(720, k+w), 180)))
-        if k+w > 720: o.alpha_composite(im.crop((0, 0, k+w-720, 180)), (720-k, 0))
+        k = round(p*cam) % 720; o.alpha_composite(im.crop((k, 0, min(720, k+w), B.TINGGI)))
+        if k+w > 720: o.alpha_composite(im.crop((0, 0, k+w-720, B.TINGGI)), (720-k, 0))
     return o
 def ilustrasi(w, h, atas=50):
     """Lampion raksasa dari dekat, disusun dari latar yang sama."""
-    o = Image.new("RGBA", (w, h)); s = dunia(250-w//2, w, False); o.alpha_composite(s.crop((0, atas, w, atas+h)))
+    o = Image.new("RGBA", (w, h)); s = dunia(250-w//2, w, False); o.alpha_composite(s.crop((0, atas+B.OFF, w, atas+B.OFF+h)))
     return o
 def bingkai_gambar(im, d, x, y, w, h, atas=50):
     R(d, x-3, y-3, w+6, h+6, TINTA); R(d, x-2, y-2, w+4, h+4, EMAS2); R(d, x-2, y-2, w+4, 1, EMAS); R(d, x-2, y-2, 1, h+4, EMAS); R(d, x-1, y-1, w+2, h+2, TINTA)
@@ -84,26 +85,17 @@ def bingkai_gambar(im, d, x, y, w, h, atas=50):
 def mode(i, pilih, tekan): return "biasa" if i != pilih else "tekan" if tekan else "pilih"
 TEKS = "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter."
 
-def jendela_lebar(pilih=0, tekan=False):
-    im = Image.new("RGBA", (272, 150)); d = ImageDraw.Draw(im); x, y, w, h = 16, 20, 240, 118
-    kotak(d, x, y, w, h); sudut(d, x, y, w, h); atap_jendela(d, x, 5, w); papan(d, x+w//2, 17, "Gerbang Kaminarimon")
-    bingkai_gambar(im, d, x+15, y+20, 76, 82); d = ImageDraw.Draw(im); tx = x+102
-    for i, b in enumerate(bungkus(TEKS, w-118)): tulis(d, tx, y+19+i*11, b, TINTA)
-    yy = y+67
-    for i in range(tx, x+w-16, 4): R(d, i, yy, 2, 1, KERTAS3)
-    sakura(d, tx+60, yy)
-    bw = 60
-    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, tx+i*(bw+4), yy+6, bw, t, mode(i, pilih, tekan))
-    tombol(d, tx, yy+23, 2*bw+4, "Nanti saja", mode(2, pilih, tekan))
-    lampion_gantung(d, 9, 20); lampion_gantung(d, 262, 20); ranting(d, 2, 147)
-    return im
+TOMBOL = [[27, 183, 57, 20], [88, 183, 57, 20], [27, 207, 118, 20]]
 def jendela_tinggi(pilih=0, tekan=False):
-    im = Image.new("RGBA", (132, 170)); d = ImageDraw.Draw(im); x, y, w, h = 6, 17, 120, 150
-    kotak(d, x, y, w, h); sudut(d, x, y, w, h); R(d, x+12, 0, w-24, 4, GENTENG2); atap(d, x+w//2, 3, 42, 64, 11); R(d, 2, 14, 128, 1, TINTA); R(d, x+1, 15, w-2, 2, MERAH2)
-    papan(d, x+w//2, 14, "Kaminarimon"); bingkai_gambar(im, d, x+15, y+18, 90, 56, 65); d = ImageDraw.Draw(im)
-    for i, b in enumerate(bungkus("Gerbang Petir, pintu masuk menuju kuil Senso-ji.", w-28)): tulis(d, x+14, y+78+i*10, b, TINTA)
-    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, x+12+i*49, y+109, 47, t, mode(i, pilih, tekan))
-    tombol(d, x+12, y+126, 96, "Nanti saja", mode(2, pilih, tekan)); return im
+    """Jendela potret untuk layar 9:16."""
+    im = Image.new("RGBA", (172, 244)); d = ImageDraw.Draw(im); x, y, w, h = 10, 20, 152, 216
+    kotak(d, x, y, w, h); sudut(d, x, y, w, h); atap_jendela(d, x, 5, w); papan(d, x+w//2, 17, "Gerbang Kaminarimon")
+    bingkai_gambar(im, d, 30, 42, 112, 80); d = ImageDraw.Draw(im)
+    for i, b in enumerate(bungkus(TEKS, 118)): tulis(d, 27, 130+i*11, b, TINTA)
+    for i in range(27, 145, 4): R(d, i, 177, 2, 1, KERTAS3)
+    sakura(d, 86, 177)
+    for i, (t, q) in enumerate(zip(("Masuk", "Berdoa", "Nanti saja"), TOMBOL)): tombol(d, *q[:3], t, mode(i, pilih, tekan), q[3])
+    ranting(d, 1, 241); return im
 def ajakan(t="Lihat", k="E"):
     """Gelembung kecil di atas kepala saat dekat objek."""
     w = lebar(t)+29 if k else lebar(t)+24; im = Image.new("RGBA", (w, 24)); d = ImageDraw.Draw(im); R(d, 1, 0, w-2, 18, TINTA); R(d, 0, 1, w, 16, TINTA); R(d, 1, 1, w-2, 16, EMAS); R(d, 2, 2, w-4, 14, KERTAS); R(d, 2, 15, w-4, 1, KERTAS3)
@@ -113,7 +105,7 @@ def ajakan(t="Lihat", k="E"):
 def tokoh(n, i=0): return Image.open(ROOT/f"assets/characters/{n}_chibi/{n}_chibi_sheet.png").crop((i*64, 0, i*64+64, 64))
 def adegan(cam, w, X, gelap=False):
     o = dunia(cam, w); d = ImageDraw.Draw(o)
-    for n, x in X: d.ellipse((x-14, 157, x+13, 163), fill="#6d587c"); o.alpha_composite(tokoh(n), (x-34, 97))
+    for n, x in X: d.ellipse((x-14, 237, x+13, 243), fill="#6d587c"); o.alpha_composite(tokoh(n), (x-34, 176))
     if gelap: o.alpha_composite(Image.new("RGBA", o.size, (43, 20, 60, 150)))
     return o
 
@@ -122,20 +114,18 @@ def aset():
     import json
     A = ROOT/"assets/ui/popup"; A.mkdir(parents=True, exist_ok=True)
     M = {"text": TEKS, "options": ["Masuk", "Berdoa", "Nanti saja"], "windows": [], "prompts": {}}
-    for n, f, y, B in (("lebar", jendela_lebar, 14, [[118, 93, 60, 15], [182, 93, 60, 15], [118, 110, 124, 15]]), ("tinggi", jendela_tinggi, 4, [[18, 126, 47, 15], [67, 126, 47, 15], [18, 143, 96, 15]])):
+    for n, f, B in (("tinggi", jendela_tinggi, TOMBOL),):
         F = [f(i % 3, i > 2) for i in range(6)]; w, h = F[0].size; s = Image.new("RGBA", (w, h*6))
         for i, im in enumerate(F): s.paste(im, (0, i*h))
-        s.save(A/f"{n}.png", optimize=True); M["windows"].append({"file": f"{n}.png", "w": w, "h": h, "y": y, "buttons": B})
+        s.save(A/f"{n}.png", optimize=True); M["windows"].append({"file": f"{n}.png", "w": w, "h": h, "buttons": B})
     for t in ("Lihat", "Berdoa", "Keluar"):
         for k in ("E", ""): n = f"ajakan_{t.lower()}{'_sentuh' if not k else ''}.png"; ajakan(t, k).save(A/n); M["prompts"][t+("" if k else "_sentuh")] = {"file": n}
     (A/"popup.json").write_text(json.dumps(M, indent=1)+"\n")
 def main():
     aset()
-    OUT.mkdir(parents=True, exist_ok=True); X = [("hana", 118), ("raka", 160)]
-    a = adegan(90, 320, X); q = ajakan(); a.alpha_composite(q, (160-q.width//2, 72)); a.resize((1280, 720), 0).save(OUT/"1_ajakan.png")
-    b = adegan(90, 320, X, True); b.alpha_composite(jendela_lebar(), (24, 14)); b.resize((1280, 720), 0).save(OUT/"2_jendela_desktop.png")
-    c = adegan(182, 136, [("raka", 68)], True); c.alpha_composite(jendela_tinggi(), (2, 4)); c.resize((680, 900), 0).save(OUT/"3_jendela_ponsel.png")
-    jendela_lebar().save(OUT/"jendela_lebar.png"); jendela_tinggi().save(OUT/"jendela_tinggi.png")
+    OUT.mkdir(parents=True, exist_ok=True); X = [("hana", 52), ("raka", 100)]
+    a = adegan(160, 180, X); q = ajakan(); a.alpha_composite(q, (100-q.width//2, 152)); a.resize((720, 1280), 0).save(OUT/"1_ajakan_9x16.png")
+    b = adegan(160, 180, X, True); b.alpha_composite(jendela_tinggi(), (4, 38)); b.resize((720, 1280), 0).save(OUT/"2_jendela_9x16.png")
     k = Image.new("RGBA", (320, 120), "#584a72"); d = ImageDraw.Draw(k)
     kotak(d, 8, 10, 64, 48); sudut(d, 8, 10, 64, 48); papan(d, 140, 12, "Papan judul")
     for i, (m, t) in enumerate((("biasa", "Biasa"), ("pilih", "Terpilih"), ("tekan", "Ditekan"))): tombol(d, 88+i*74, 38, 68, t, m)
