@@ -1,21 +1,21 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Coba Raka dan Hana</title>
-<meta name="claude:search" content="Demo interaktif dua karakter pixel art 64x64 bergaya JRPG, Raka dan Hana, yang bisa diganti dengan satu tombol. Pemain menggerakkan karakter ke kiri dan kanan di depan latar paralaks Asakusa, Tokyo saat senja, lalu menekan tombol untuk ekspresi senang. Ada pengatur kecepatan putar.">
+<meta name="claude:search" content="Demo interaktif dua karakter pixel art 64x64 bergaya JRPG, Raka dan Hana, yang bisa diganti dengan satu tombol. Pemain menggerakkan karakter ke kiri dan kanan di depan latar paralaks Asakusa, Tokyo saat senja, lalu menekan tombol untuk ekspresi senang. Di dekat gerbang Kaminarimon muncul jendela interaksi bergaya papan kuil dengan pilihan masuk ke halaman kuil, berdoa, atau menutup. Ada pengatur kecepatan putar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#2b1a3a;color:#fbe8c4;color-scheme:dark;font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column}
-canvas{display:block;width:100%;height:min(66vh,620px);image-rendering:pixelated;background:#8b6aa1;touch-action:none}
+canvas{display:block;width:100%;height:min(66vh,620px,132vw);image-rendering:pixelated;background:#8b6aa1;touch-action:none}
 main{width:100%;max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
 h1{margin:0;font-size:32px;line-height:1.05}p{margin:0}
 div{display:flex;flex-wrap:wrap;gap:10px}
 button{flex:1 1 90px;min-height:52px;border:0;border-radius:6px;background:#26707c;color:#fff;font:inherit;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-button:active,button[aria-pressed=true]{background:#c22f33}:focus-visible{outline:3px solid #f9b634;outline-offset:2px}
+button:active,button[aria-pressed=true]{background:#c22f33}button:disabled{background:#4a3a5c;color:#a99bb8;cursor:default}#info{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}:focus-visible{outline:3px solid #f9b634;outline-offset:2px}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap"></head><body>
 <canvas id="c" role="img" aria-label="Raka di jalan Asakusa saat senja, dengan gerbang Kaminarimon, pagoda, dan Skytree"></canvas>
 <main><h1>Coba Raka dan Hana</h1>
-<div><button id="kiri">Kiri</button><button id="kanan">Kanan</button><button id="senang">Senang</button><button id="ganti">Pakai Hana</button><button id="lambat" aria-pressed="false">Gerak lambat</button></div>
-<p>Tahan Kiri atau Kanan untuk berjalan. Di keyboard: panah atau A/D, spasi untuk senang, C untuk ganti karakter.</p></main>
+<div><button id="kiri">Kiri</button><button id="kanan">Kanan</button><button id="lihat" disabled>Lihat</button><button id="senang">Senang</button><button id="ganti">Pakai Hana</button><button id="lambat" aria-pressed="false">Gerak lambat</button></div>
+<p>Berjalanlah ke gerbang merah, lalu ketuk gelembung Lihat. Di keyboard: panah atau A/D untuk berjalan, E untuk melihat, spasi untuk senang, C untuk ganti karakter.</p><p id="info" aria-live="polite"></p></main>
 <script>{
-const CH=/*CHARS*/,B=/*LATAR*/,c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
+const CH=/*CHARS*/,B=/*LATAR*/,U=/*POPUP*/,c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
 const H=B.tile.h,T=B.tile.w,hold={};let W=200,x=0,dir=1,who=0,M=CH[0].meta,clip='idle',fr=0,tk=0,last=0,slow=1,cam=0;
 const size=()=>{W=Math.max(100,Math.round(H*c.clientWidth/c.clientHeight));c.width=W;c.height=H};new ResizeObserver(size).observe(c);size();
 const set=n=>{if(clip!==n){clip=n;fr=tk=0}},R=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(a),Math.round(b),w,h)},rnd=n=>{const s=Math.sin(n*91.7)*4375.5;return s-Math.floor(s)};
@@ -24,25 +24,55 @@ function layer(l,o){for(let a=-mod(Math.round(o*l.speed),T);a<W;a+=T)g.drawImage
 function vending(o){const on=Math.floor(now/90)%47;if(on>2)return;for(const q of[349,369]){const a=mod(q-o,T);R(a,110,13,19,on===1?'#fff3d6':'#c9a9a6')}}
 // kelopak: posisi dihitung dari waktu, ikut bergeser bersama kamera
 function petals(o,n,sp,size,col){const P=W+20;for(let k=0;k<n;k++){const t=now/1e3*(still?0:1)+k*7.3,y=mod(rnd(k)*H+t*(9+rnd(k+.3)*8),H+6)-4,a=mod(rnd(k+.6)*P-t*(7+rnd(k+.9)*7)+Math.sin(t*1.7+k)*5-o*sp,P)-10;R(a,y,size,Math.sin(t*3+k)>0?size:1,col)}}
+// adegan dan titik interaksi
+const SP={jalan:[{x:250,t:'Lihat',f:()=>open()}],kuil:[{x:94,t:'Keluar',f:()=>go('jalan',250)},{x:360,t:'Berdoa',f:()=>pray()},{x:580,t:'Berdoa',f:()=>pray()}]};
+let scene='jalan',pop=null,fade=null,bless=-1e9,near=null,touch=matchMedia('(pointer:coarse)').matches;
+const say=t=>$('info').textContent=t,stop=()=>hold.kiri=hold.kanan=0;
+const wrap=d=>mod(d+T/2,T)-T/2;
+function spot(){near=pop||fade||clip==='senang'?null:SP[scene].find(s=>Math.abs(wrap(x-s.x))<46)||null;const b=$('lihat'),t=near?near.t:'Lihat';if(b.disabled===!!near)b.disabled=!near;if(b.textContent!==t)b.textContent=t}
+function open(){stop();set('idle');pop={sel:0,t:0,press:0,out:0};document.activeElement?.blur();say('Gerbang Kaminarimon. '+U.text+' Pilihan: '+U.options.join(', ')+'. Terpilih: '+U.options[0])}
+function pick(i){if(!pop||pop.press||pop.out)return;if(pop.sel!==i){pop.sel=i;say(U.options[i])}}
+function choose(i){if(!pop||pop.press||pop.out)return;pop.sel=i;pop.press=.14}
+function shut(f){if(pop&&!pop.out){pop.out=still?.001:.16;pop.then=f}}
+function go(s,to){stop();set('idle');fade={t:0,s,to}}
+function pray(){stop();clip='';set('senang');bless=now;say((who?'Hana':'Raka')+' berdoa. Kelopak sakura bertebaran.')}
+const ACT=[()=>shut(()=>go('kuil',190)),()=>shut(pray),()=>shut()];
+const win=()=>U.windows[W>=U.windows[0].w+4?0:1];
+function tick(dt){if(pop){pop.t+=dt;if(pop.press&&(pop.press-=dt)<=0){pop.press=0;ACT[pop.sel]()}else if(pop.out&&(pop.out-=dt)<=0){const f=pop.then;pop=null;f&&f()}}
+ if(fade){fade.t+=dt;if(fade.s&&fade.t>.35){scene=fade.s;fade.s=0;x=fade.to;cam=x-W/2;say(scene==='kuil'?'Halaman kuil Senso-ji.':'Jalan Asakusa.')}if(fade.t>.75)fade=null}}
+function drawPop(){const w=win(),p=Math.round((W-w.w)/2),k=still?1:pop.out?pop.out/.16:Math.min(1,pop.t/.2),e=1-(1-k)**3,h=Math.max(2,Math.round(w.h*e/2)*2),st=pop.sel+(pop.press?3:0);
+ g.fillStyle=`rgba(43,20,60,${(.58*e).toFixed(2)})`;g.fillRect(0,0,W,H);const top=Math.round((w.h-h)/2);g.drawImage(w.img,0,st*w.h+top,w.w,h,p,w.y+top,w.w,h)}
+const bubble=()=>{const i=U.prompts[near.t+(touch?'_sentuh':'')].img,cx=Math.round(x)-Math.round(cam);return{i,x:Math.round(cx-i.width/2),y:72+(still?0:Math.round(Math.sin(now/260)))}};
+function smoke(o){for(let k=0;k<9;k++){const u=mod(now/2600+k/9,1),a=mod(Math.round(580-o+Math.sin(u*5+k*2)*(2+u*7)),T);g.globalAlpha=.6*(1-u);R(a,112-u*46,1+Math.round(u*3),1+Math.round(u*3),'#e9dbe6')}g.globalAlpha=1}
 function draw(){const o=Math.round(cam),y=B.ground_y,cx=Math.round(x)-o;
- for(const l of B.layers)if(!l.front)layer(l,o);vending(o);petals(o,14,.7,1,'#f5c4c6');
+ for(const l of B.layers)if(!l.front&&(!l.scene||l.scene===scene))layer(l,o);if(scene==="jalan")vending(o);else smoke(o);petals(o,14,.7,1,'#f5c4c6');
  R(cx-14,y-2,28,4,'#6d587c');R(cx-11,y-3,22,6,'#6d587c');
  g.save();g.translate(cx,0);g.scale(dir,1);g.drawImage(CH[who].img,fr*64,M.clips[clip].row*64,64,64,-M.pivot.x,y-64,64,64);g.restore();
- petals(o,8,1.1,2,'#f3b3c0');for(const l of B.layers)if(l.front)layer(l,o)}
+ petals(o,8,1.1,2,'#f3b3c0');const bl=(now-bless)/3200;if(bl<1&&!still){petals(o,Math.round(70*Math.min(1,bl*4,(1-bl)*3)),1,2,'#f9c9d2')}for(const l of B.layers)if(l.front)layer(l,o);
+ if(near){const b=bubble();g.drawImage(b.i,b.x,b.y)}if(pop)drawPop();if(fade){const a=fade.t<.35?fade.t/.35:1-(fade.t-.35)/.4;g.fillStyle=`rgba(43,20,60,${Math.max(0,Math.min(1,Math.ceil(a*6)/6))})`;g.fillRect(0,0,W,H)}}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=now=t;const v=(hold.kanan?1:0)-(hold.kiri?1:0);
+function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=now=t;tick(Math.min(.1,dt/slow));const v=pop||fade?0:(hold.kanan?1:0)-(hold.kiri?1:0);
  if(v){dir=v;set('walk');x+=v*M.walk_px_per_s*dt}else if(clip==='walk')set('idle');
  cam+=(x-W/2-cam)*(still?1:Math.min(1,dt*6));
  const k=M.clips[clip];if(!(still&&clip==='idle'))tk+=dt*1e3/M.tick_ms;
  while(tk>=k.ticks[fr]){tk-=k.ticks[fr];if(++fr>=k.ticks.length){fr=0;if(!k.loop){set('idle');break}}}
- draw();requestAnimationFrame(loop)}
-const swap=()=>{who=1-who;M=CH[who].meta;clip='';set('idle');$('ganti').textContent='Pakai '+CH[1-who].name;c.setAttribute('aria-label',c.getAttribute('aria-label').replace(/^\S+/,CH[who].name))};
-const happy=()=>{clip='';set('senang')};
-for(const d of['kiri','kanan']){const b=$(d);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);hold[d]=1});for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>hold[d]=0);b.addEventListener('contextmenu',e=>e.preventDefault())}
+ spot();draw();requestAnimationFrame(loop)}
+const swap=()=>{if(pop||fade)return;who=1-who;M=CH[who].meta;clip='';set('idle');$('ganti').textContent='Pakai '+CH[1-who].name;c.setAttribute('aria-label',c.getAttribute('aria-label').replace(/^\S+/,CH[who].name))};
+const happy=()=>{if(pop||fade)return;clip='';set('senang')};
+for(const d of['kiri','kanan']){const b=$(d);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);if(pop)pick((pop.sel+(d==='kanan'?1:2))%3);else hold[d]=1});for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>hold[d]=0);b.addEventListener('contextmenu',e=>e.preventDefault())}
 const K={ArrowLeft:'kiri',a:'kiri',A:'kiri',ArrowRight:'kanan',d:'kanan',D:'kanan'};
-addEventListener('keydown',e=>{if(K[e.key]){hold[K[e.key]]=1;e.preventDefault()}else if((e.key==='c'||e.key==='C')&&!e.repeat&&!e.ctrlKey&&!e.metaKey)swap();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)happy()}});
+const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]},inb=(q,a,b,w,h)=>q[0]>=a&&q[0]<a+w&&q[1]>=b&&q[1]<b+h;
+const hit=e=>{const w=win(),p=Math.round((W-w.w)/2),q=at(e);return w.buttons.findIndex(b=>inb(q,p+b[0],w.y+b[1]-1,b[2],b[3]+2))};
+c.addEventListener('pointermove',e=>{let on=false;if(pop){const i=hit(e);on=i>=0;if(on)pick(i)}else if(near){const b=bubble();on=inb(at(e),b.x,b.y,b.i.width,b.i.height)}c.style.cursor=on?'pointer':''});
+c.addEventListener('click',e=>{if(pop){const i=hit(e);if(i>=0)choose(i)}else if(near){const b=bubble();if(inb(at(e),b.x-4,b.y-4,b.i.width+8,b.i.height+8))near.f()}});
+addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'},true);
+$('lihat').addEventListener('click',()=>near&&near.f());
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;touch=false;const u=e.key.toLowerCase();
+ if(pop){if(e.key==='Tab')return;e.preventDefault();if(e.repeat)return;if(u==='escape')shut();else if(u==='enter'||u===' '||u==='e')choose(pop.sel);else if(u==='arrowright'||u==='d')pick(pop.sel===0?1:pop.sel===1?2:0);else if(u==='arrowleft'||u==='a')pick((pop.sel+2)%3);else if(u==='arrowdown'||u==='s')pick(2);else if(u==='arrowup'||u==='w')pick(0);return}
+ if(u==='e'&&near){e.preventDefault();if(!e.repeat)near.f();return}
+ if(K[e.key]){hold[K[e.key]]=1;e.preventDefault()}else if((e.key==='c'||e.key==='C')&&!e.repeat&&!e.ctrlKey&&!e.metaKey)swap();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)happy()}});
 addEventListener('keyup',e=>{if(K[e.key])hold[K[e.key]]=0});addEventListener('blur',()=>hold.kiri=hold.kanan=0);
 $('ganti').addEventListener('click',swap);$('senang').addEventListener('click',happy);$('lambat').addEventListener('click',e=>{slow=slow===1?.25:1;e.currentTarget.setAttribute('aria-pressed',slow<1)});
 const load=(i,u)=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});
-Promise.all([...CH.map(k=>load(k.img=new Image(),k.src)),...B.layers.map(l=>load(l.img=new Image(),l.src))]).then(()=>{x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
+Promise.all([...CH.map(k=>load(k.img=new Image(),k.src)),...[...B.layers,...U.windows,...Object.values(U.prompts)].map(l=>load(l.img=new Image(),l.src))]).then(()=>{x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
 }</script></body></html>

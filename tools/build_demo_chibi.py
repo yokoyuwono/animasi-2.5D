@@ -8,6 +8,8 @@ def tokoh(nama):
     return {"name": nama, "meta": json.loads((d/f"{f}.json").read_text()), "src": uri(d/f"{f}_sheet.png")}
 latar = json.loads((BG/"asakusa.json").read_text())
 for l in latar["layers"]: l["src"] = uri(BG/l.pop("file"))
+ui = R/"assets/ui/popup"; popup = json.loads((ui/"popup.json").read_text())
+for q in popup["windows"]+list(popup["prompts"].values()): q["src"] = uri(ui/q.pop("file"))
 t = (R/"demo/chibi_template.html").read_text()
-for k, v in (("CHARS", [tokoh("Raka"), tokoh("Hana")]), ("LATAR", latar)): t = t.replace(f"/*{k}*/", json.dumps(v))
+for k, v in (("CHARS", [tokoh("Raka"), tokoh("Hana")]), ("LATAR", latar), ("POPUP", popup)): t = t.replace(f"/*{k}*/", json.dumps(v))
 (R/"demo/chibi.html").write_text(t)

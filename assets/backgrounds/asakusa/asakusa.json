@@ -33,7 +33,15 @@
    "file": "lapis_4.png",
    "name": "Gerbang, toko, jalan",
    "speed": 1,
-   "front": false
+   "front": false,
+   "scene": "jalan"
+  },
+  {
+   "file": "lapis_4_kuil.png",
+   "name": "Halaman kuil",
+   "speed": 1,
+   "front": false,
+   "scene": "kuil"
   },
   {
    "file": "lapis_5.png",

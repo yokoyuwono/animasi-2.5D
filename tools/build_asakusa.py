@@ -99,7 +99,7 @@ def toko(d, x, w, noren, rnd, papan, nama):
     R(d, x+4, 134, w-8, 16, KAYU2); R(d, x+4, 134, w-8, 2, "#c4948c")
     for i in range(x+8, x+w-10, 7): R(d, i, 130, 5, 4, rnd.choice(("#c96f62", "#dba25f", "#6f9a8c", KRIM)))
     for i in (x+1, x+w-2): lampion(d, i, 98, 9, 13)
-def gerbang(d, x):
+def gerbang(d, x, teks="雷門"):
     """Kaminarimon: dua pilar merah, atap besar, lampion raksasa."""
     w = 148; cx = x+w//2; atap(d, cx, 30, 44, 86, 20); R(d, cx-46, 27, 92, 4, GENTENG2); R(d, cx-46, 30, 92, 1, GELAP)
     for i in range(cx-76, cx+77, 8): R(d, i, 44, 1, 5, GENTENG2)
@@ -113,8 +113,14 @@ def gerbang(d, x):
         R(d, a+7, 132, 22, 2, "#d6a65c")
         for q in (a, a+29): R(d, q, 65, 7, 85, MERAH); R(d, q+1, 65, 2, 85, "#cf6a5c"); R(d, q-1, 145, 9, 5, GELAP)
     lampion(d, cx, 68, 42, 50, "#b9473f", "#d5624f"); R(d, cx-15, 66, 30, 4, "#d6a65c"); R(d, cx-15, 115, 30, 4, "#d6a65c")
-    f = ImageFont.truetype(FONT, 20); d.fontmode = "1"
-    for i, k in enumerate("雷門"): d.text((cx-10, 72+i*21), k, font=f, fill="#2b1a38")
+    z = 20 if len(teks) == 2 else 11; f = ImageFont.truetype(FONT, z); d.fontmode = "1"
+    for i, k in enumerate(teks): d.text((cx-z//2, 72+i*(z+1)-(len(teks) > 2)*2), k, font=f, fill="#2b1a38")
+def lantai(d, rnd):
+    R(d, 0, 150, W, 30, "#a58b9f"); R(d, 0, 150, W, 1, "#c9aeb0"); R(d, 0, 151, W, 1, "#836c8c")
+    for j, (y, h) in enumerate(((152, 6), (158, 9), (167, 13))):
+        R(d, 0, y+h-1, W, 1, "#836c8c")
+        for x in range(j*18 % 36, W, 36): R(d, x, y, 1, h, "#836c8c"); R(d, x+1, y, 34, 1, "#b79dab")
+    for _ in range(70): R(d, rnd.randrange(W), rnd.randrange(153, 179), 2, 1, SAK3)
 def jalan():
     im, d = L(); rnd = random.Random(3)
     for y0 in (33, 43):
@@ -129,12 +135,42 @@ def jalan():
         for j in range(3):
             for i in range(4): R(d, x+4+i*3, 111+j*6, 2, 4, rnd.choice(("#b9473f", TEAL, "#dba25f", "#6f9a8c")))
         R(d, x+3, 139, 13, 5, GELAP); R(d, x+12, 132, 4, 4, LAMPU)
-    R(d, 0, 150, W, 30, "#a58b9f"); R(d, 0, 150, W, 1, "#c9aeb0"); R(d, 0, 151, W, 1, "#836c8c")
-    for j, (y, h) in enumerate(((152, 6), (158, 9), (167, 13))):
-        R(d, 0, y+h-1, W, 1, "#836c8c")
-        for x in range(j*18 % 36, W, 36): R(d, x, y, 1, h, "#836c8c"); R(d, x+1, y, 34, 1, "#b79dab")
-    for _ in range(70): R(d, rnd.randrange(W), rnd.randrange(153, 179), 2, 1, SAK3)
+    lantai(d, rnd)
     return im
+def lentera_batu(d, x):
+    c, hi, lo = "#8d7f9c", "#b3a3b8", "#665a7c"
+    R(d, x-9, 144, 19, 6, lo); R(d, x-7, 141, 15, 4, c); R(d, x-3, 120, 7, 22, c); R(d, x-3, 120, 2, 22, hi); R(d, x-7, 117, 15, 4, c); R(d, x-7, 117, 15, 1, hi)
+    R(d, x-5, 107, 11, 10, lo); R(d, x-3, 109, 7, 7, LAMPU); R(d, x, 109, 1, 7, lo); atap(d, x, 99, 3, 10, 8, lo, hi); R(d, x-1, 95, 3, 5, c)
+def kuil():
+    """Halaman kuil Senso-ji: sisi dalam gerbang, aula utama, dan tempat dupa."""
+    im, d = L(); rnd = random.Random(21)
+    for x in range(0, W, 12): R(d, x+2, 134, 8, 16, "#a9605f"); R(d, x, 130, 2, 20, MERAH2)
+    R(d, 0, 129, W, 3, GENTENG); R(d, 0, 129, W, 1, GENTENG2); R(d, 0, 146, W, 4, KAYU)
+    pohon(d, 196, 102, 15, rnd); pohon(d, 528, 98, 18, rnd); pohon(d, 672, 100, 19, rnd)
+    gerbang(d, 20, "風雷神門")                                                       # sisi belakang lampion memang bertulisan ini
+    cx = 360; R(d, cx-112, 62, 224, 76, "#8d4b56")                                 # aula utama
+    R(d, cx-108, 88, 216, 50, GELAP)
+    for x in range(cx-106, cx+100, 12): R(d, x, 92, 9, 42, "#c98a5e"); R(d, x+4, 92, 1, 42, GELAP); R(d, x, 105, 9, 1, GELAP); R(d, x, 118, 9, 1, GELAP)
+    R(d, cx-34, 88, 68, 50, "#4a2340"); R(d, cx-28, 94, 56, 44, "#d99a5c"); R(d, cx-20, 100, 40, 38, LAMPU); R(d, cx-3, 108, 6, 16, "#a8703f"); R(d, cx-6, 122, 12, 4, "#a8703f")
+    for x in (-112, -74, -38, 31, 67, 105): R(d, cx+x, 70, 7, 68, MERAH); R(d, cx+x+1, 70, 2, 68, "#cf6a5c")
+    R(d, cx-118, 70, 236, 8, MERAH); R(d, cx-118, 77, 236, 1, GELAP)
+    for x in range(cx-114, cx+112, 8): R(d, x, 72, 4, 3, "#d6a65c")
+    atap(d, cx, 20, 62, 138, 46); R(d, cx-64, 16, 128, 5, GENTENG2); R(d, cx-64, 20, 128, 1, GELAP)
+    for x in range(cx-120, cx+121, 8): R(d, x, 54, 1, 10, GENTENG2)
+    atap(d, cx, 48, 6, 46, 20, GENTENG, "#8f8ab5"); R(d, cx-3, 54, 6, 6, "#d6a65c")     # atap depan
+    R(d, cx-122, 66, 244, 4, MERAH2)
+    for x in range(cx-120, cx+120, 7): R(d, x, 67, 3, 2, KRIM)
+    lampion(d, cx, 72, 30, 36, "#b9473f", "#d5624f"); f = ImageFont.truetype(FONT, 10); d.fontmode = "1"
+    for i, k in enumerate("志ん橋"): d.text((cx-5, 75+i*10), k, font=f, fill="#2b1a38")
+    for i in range(4): R(d, cx-60-i*5, 138+i*3, 120+i*10, 3, "#b3a3b8"); R(d, cx-60-i*5, 140+i*3, 120+i*10, 1, "#836c8c")
+    for s in (-1, 1): a = cx-118 if s < 0 else cx+62; R(d, a, 138, 56, 12, "#8d7f9c"); R(d, a, 138, 56, 1, "#b3a3b8")
+    for x in (212, 508, 640): lentera_batu(d, x)
+    x = 580; R(d, x-17, 142, 35, 8, "#665a7c"); R(d, x-17, 142, 35, 1, "#b3a3b8")          # tempat dupa
+    for q in (x-11, x+8): R(d, q, 134, 4, 8, "#7a5a3c")
+    for j in range(14): k = round(17-(j/13)**3*7); R(d, x-k, 122+j, 2*k+1, 1, "#a8703f")
+    R(d, x-19, 120, 39, 3, "#d6a65c"); R(d, x-12, 126, 24, 1, "#d6a65c"); R(d, x-3, 128, 6, 4, "#d6a65c")
+    for q in range(x-11, x+12, 4): R(d, q, 114, 1, 6, MERAH2); R(d, q, 113, 1, 1, LAMPU)
+    lantai(d, rnd); return im
 def depan():
     im, d = L(); c = "#33264b"
     for x0 in (-60, 300, 660):
@@ -152,5 +188,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True); M = []
     for i, (n, p, f) in enumerate(LAPIS):
         im = f(); im.save(OUT/f"lapis_{i}.png", optimize=True); M.append({"file": f"lapis_{i}.png", "name": n, "speed": p, "front": p > 1})
+    M[4]["scene"] = "jalan"; kuil().save(OUT/"lapis_4_kuil.png", optimize=True)
+    M.insert(5, {"file": "lapis_4_kuil.png", "name": "Halaman kuil", "speed": 1, "front": False, "scene": "kuil"})
     (OUT/"asakusa.json").write_text(json.dumps({"tile": {"w": W, "h": H}, "ground_y": 160, "layers": M}, indent=1)+"\n")
 if __name__ == "__main__": main()

@@ -81,9 +81,10 @@ def ilustrasi(w, h, atas=50):
 def bingkai_gambar(im, d, x, y, w, h, atas=50):
     R(d, x-3, y-3, w+6, h+6, TINTA); R(d, x-2, y-2, w+4, h+4, EMAS2); R(d, x-2, y-2, w+4, 1, EMAS); R(d, x-2, y-2, 1, h+4, EMAS); R(d, x-1, y-1, w+2, h+2, TINTA)
     im.alpha_composite(ilustrasi(w, h, atas), (x, y))
+def mode(i, pilih, tekan): return "biasa" if i != pilih else "tekan" if tekan else "pilih"
 TEKS = "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter."
 
-def jendela_lebar(pilih=0):
+def jendela_lebar(pilih=0, tekan=False):
     im = Image.new("RGBA", (272, 150)); d = ImageDraw.Draw(im); x, y, w, h = 16, 20, 240, 118
     kotak(d, x, y, w, h); sudut(d, x, y, w, h); atap_jendela(d, x, 5, w); papan(d, x+w//2, 17, "Gerbang Kaminarimon")
     bingkai_gambar(im, d, x+15, y+20, 76, 82); d = ImageDraw.Draw(im); tx = x+102
@@ -92,21 +93,22 @@ def jendela_lebar(pilih=0):
     for i in range(tx, x+w-16, 4): R(d, i, yy, 2, 1, KERTAS3)
     sakura(d, tx+60, yy)
     bw = 60
-    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, tx+i*(bw+4), yy+6, bw, t, "pilih" if i == pilih else "biasa")
-    tombol(d, tx, yy+23, 2*bw+4, "Nanti saja")
+    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, tx+i*(bw+4), yy+6, bw, t, mode(i, pilih, tekan))
+    tombol(d, tx, yy+23, 2*bw+4, "Nanti saja", mode(2, pilih, tekan))
     lampion_gantung(d, 9, 20); lampion_gantung(d, 262, 20); ranting(d, 2, 147)
     return im
-def jendela_tinggi(pilih=0):
+def jendela_tinggi(pilih=0, tekan=False):
     im = Image.new("RGBA", (132, 170)); d = ImageDraw.Draw(im); x, y, w, h = 6, 17, 120, 150
     kotak(d, x, y, w, h); sudut(d, x, y, w, h); R(d, x+12, 0, w-24, 4, GENTENG2); atap(d, x+w//2, 3, 42, 64, 11); R(d, 2, 14, 128, 1, TINTA); R(d, x+1, 15, w-2, 2, MERAH2)
     papan(d, x+w//2, 14, "Kaminarimon"); bingkai_gambar(im, d, x+15, y+18, 90, 56, 65); d = ImageDraw.Draw(im)
     for i, b in enumerate(bungkus("Gerbang Petir, pintu masuk menuju kuil Senso-ji.", w-28)): tulis(d, x+14, y+78+i*10, b, TINTA)
-    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, x+12+i*49, y+109, 47, t, "pilih" if i == pilih else "biasa")
-    tombol(d, x+12, y+126, 96, "Nanti saja"); return im
+    for i, t in enumerate(("Masuk", "Berdoa")): tombol(d, x+12+i*49, y+109, 47, t, mode(i, pilih, tekan))
+    tombol(d, x+12, y+126, 96, "Nanti saja", mode(2, pilih, tekan)); return im
 def ajakan(t="Lihat", k="E"):
     """Gelembung kecil di atas kepala saat dekat objek."""
-    w = lebar(t)+29; im = Image.new("RGBA", (w, 24)); d = ImageDraw.Draw(im); R(d, 1, 0, w-2, 18, TINTA); R(d, 0, 1, w, 16, TINTA); R(d, 1, 1, w-2, 16, EMAS); R(d, 2, 2, w-4, 14, KERTAS); R(d, 2, 15, w-4, 1, KERTAS3)
+    w = lebar(t)+29 if k else lebar(t)+24; im = Image.new("RGBA", (w, 24)); d = ImageDraw.Draw(im); R(d, 1, 0, w-2, 18, TINTA); R(d, 0, 1, w, 16, TINTA); R(d, 1, 1, w-2, 16, EMAS); R(d, 2, 2, w-4, 14, KERTAS); R(d, 2, 15, w-4, 1, KERTAS3)
     for j in range(5): R(d, w//2-4+j, 17+j, 9-2*j, 1, TINTA); j < 4 and R(d, w//2-3+j, 16+j, max(1, 7-2*j), 1, EMAS if j == 0 else KERTAS)
+    if not k: sakura(d, 10, 9, SAK2); tulis(d, 17, 5, t, TINTA); return im
     R(d, 5, 3, 11, 12, TINTA); R(d, 6, 4, 9, 9, PERNIS); R(d, 6, 4, 9, 1, TERANG); tulis(d, 9, 5, k, "#fff3d6"); tulis(d, 21, 5, t, TINTA); return im
 def tokoh(n, i=0): return Image.open(ROOT/f"assets/characters/{n}_chibi/{n}_chibi_sheet.png").crop((i*64, 0, i*64+64, 64))
 def adegan(cam, w, X, gelap=False):
@@ -115,7 +117,20 @@ def adegan(cam, w, X, gelap=False):
     if gelap: o.alpha_composite(Image.new("RGBA", o.size, (43, 20, 60, 150)))
     return o
 
+def aset():
+    """Aset untuk web: lembar 6 keadaan (3 pilihan x terpilih/ditekan) per ukuran, dan gelembung ajakan."""
+    import json
+    A = ROOT/"assets/ui/popup"; A.mkdir(parents=True, exist_ok=True)
+    M = {"text": TEKS, "options": ["Masuk", "Berdoa", "Nanti saja"], "windows": [], "prompts": {}}
+    for n, f, y, B in (("lebar", jendela_lebar, 14, [[118, 93, 60, 15], [182, 93, 60, 15], [118, 110, 124, 15]]), ("tinggi", jendela_tinggi, 4, [[18, 126, 47, 15], [67, 126, 47, 15], [18, 143, 96, 15]])):
+        F = [f(i % 3, i > 2) for i in range(6)]; w, h = F[0].size; s = Image.new("RGBA", (w, h*6))
+        for i, im in enumerate(F): s.paste(im, (0, i*h))
+        s.save(A/f"{n}.png", optimize=True); M["windows"].append({"file": f"{n}.png", "w": w, "h": h, "y": y, "buttons": B})
+    for t in ("Lihat", "Berdoa", "Keluar"):
+        for k in ("E", ""): n = f"ajakan_{t.lower()}{'_sentuh' if not k else ''}.png"; ajakan(t, k).save(A/n); M["prompts"][t+("" if k else "_sentuh")] = {"file": n}
+    (A/"popup.json").write_text(json.dumps(M, indent=1)+"\n")
 def main():
+    aset()
     OUT.mkdir(parents=True, exist_ok=True); X = [("hana", 118), ("raka", 160)]
     a = adegan(90, 320, X); q = ajakan(); a.alpha_composite(q, (160-q.width//2, 72)); a.resize((1280, 720), 0).save(OUT/"1_ajakan.png")
     b = adegan(90, 320, X, True); b.alpha_composite(jendela_lebar(), (24, 14)); b.resize((1280, 720), 0).save(OUT/"2_jendela_desktop.png")

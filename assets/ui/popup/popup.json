@@ -1,0 +1,82 @@
+{
+ "text": "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter.",
+ "options": [
+  "Masuk",
+  "Berdoa",
+  "Nanti saja"
+ ],
+ "windows": [
+  {
+   "file": "lebar.png",
+   "w": 272,
+   "h": 150,
+   "y": 14,
+   "buttons": [
+    [
+     118,
+     93,
+     60,
+     15
+    ],
+    [
+     182,
+     93,
+     60,
+     15
+    ],
+    [
+     118,
+     110,
+     124,
+     15
+    ]
+   ]
+  },
+  {
+   "file": "tinggi.png",
+   "w": 132,
+   "h": 170,
+   "y": 4,
+   "buttons": [
+    [
+     18,
+     126,
+     47,
+     15
+    ],
+    [
+     67,
+     126,
+     47,
+     15
+    ],
+    [
+     18,
+     143,
+     96,
+     15
+    ]
+   ]
+  }
+ ],
+ "prompts": {
+  "Lihat": {
+   "file": "ajakan_lihat.png"
+  },
+  "Lihat_sentuh": {
+   "file": "ajakan_lihat_sentuh.png"
+  },
+  "Berdoa": {
+   "file": "ajakan_berdoa.png"
+  },
+  "Berdoa_sentuh": {
+   "file": "ajakan_berdoa_sentuh.png"
+  },
+  "Keluar": {
+   "file": "ajakan_keluar.png"
+  },
+  "Keluar_sentuh": {
+   "file": "ajakan_keluar_sentuh.png"
+  }
+ }
+}
