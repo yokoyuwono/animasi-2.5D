@@ -22,7 +22,7 @@ def pose(src, bob, phase, amp, legs=((0, 0), (0, 0))):
     P = px(src); out = {}
     for (x, y), c in P.items():            # pinggul diam, menutup celah di balik mantel
         if HIP <= y < HIP+3 and 24 <= x <= 43: out[x, y+min(bob, 1)] = c
-    for side, (dx, up) in enumerate(legs):
+    for side, (dx, up) in reversed(list(enumerate(legs))):      # kaki jauh dulu, kaki dekat menimpanya
         for (x, y), c in sorted(P.items(), key=lambda k: k[0][1]):
             if y >= HIP and (x >= 34) == bool(side):
                 k = min(1, (y-HIP)/4); out[x+round(dx*k), y-round(up*k)] = c
@@ -53,14 +53,15 @@ def no_arms(src):
     for q in ((43, 43), (44, 43), (43, 44)): im.putpixel(q, TEAL)
     return im
 
-SWING = {2: ((1, 3), (5, 3)), 1: ((0, 3), (2, 5)), -1: ((-1, 3), (-2, 5)), -2: ((-2, 3), (-4, 5))}   # siku, tangan
-def arm(im, sx, sy, f, back=1):
-    """Lengan bawah bersiku. f: 2 = ayun depan penuh, -2 = belakang penuh; back: seberapa jauh ke belakang."""
-    (ex, ey), (hx, hy) = SWING[f]
-    if f < 0: ex, hx = round(ex*back), round(hx*back)
-    path = [(ex*k/3, ey*k/3) for k in range(4)]+[(ex+(hx-ex)*k/4, ey+(hy-ey)*k/4) for k in range(1, 5)]; P = {}
+SK3 = (222, 154, 95, 255)                  # kulit lengan jauh, sedikit lebih redup
+# Hadap kanan: lengan dekat = tangan kanan (sisi tas), lengan jauh = tangan kiri (sisi pedang).
+NEAR = {2: ((1, 3), (6, 3)), 1: ((0, 3), (3, 5)), -1: ((-1, 3), (-2, 6)), -2: ((-2, 3), (-4, 6))}   # siku, tangan
+FAR = {2: ((2, 3), (7, 2)), 1: ((1, 3), (4, 4)), -1: ((-1, 3), (-3, 5)), -2: ((-2, 3), (-5, 4))}
+def arm(im, sx, sy, pts, skin):
+    (ex, ey), (hx, hy) = pts; P = {}
+    path = [(ex*k/3, ey*k/3) for k in range(4)]+[(ex+(hx-ex)*k/4, ey+(hy-ey)*k/4) for k in range(1, 5)]
     for k, (x, y) in enumerate(path):
-        lo, hi = (BR2, BR) if k in (4, 5) else (SK2, SK)
+        lo, hi = (BR2, BR) if k in (4, 5) else (SK2, skin)
         for dx in (-1, 0, 1):
             for dy in (0, 1) if k < 6 else (-1, 0, 1): P[sx+round(x)+dx, sy+round(y)+dy] = lo if dx < 0 and k < 6 else hi
     for x, y in P:
@@ -68,16 +69,26 @@ def arm(im, sx, sy, f, back=1):
             if q not in P and q[1] >= sy: im.putpixel(q, O)
     for q, c in P.items(): im.putpixel(q, c)
 
+def sleeve(im, d):
+    """Ujung lengan baju dekat ikut bergeser 1 px searah ayunan."""
+    if not d: return im
+    for y in (41, 42):
+        row = [im.getpixel((x, y)) for x in range(23, 30)]
+        for i, c in enumerate(row): im.putpixel((23+i+d, y), c)
+        im.putpixel((23, y) if d > 0 else (29, y), (0, 0, 0, 0) if d > 0 else TEAL)
+    return im
+
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
     step = [(4, 0), (1, 0), (-2, 0), (-5, 1), (0, 2), (5, 1)]          # 3 menapak (mundur 3 px), 3 mengayun
-    swing = (-2, -1, 1, 2, 1, -1)         # lengan kiri; berlawanan dengan kaki kiri, lengan kanan kebalikannya
+    swing = (-2, -1, 1, 2, 1, -1)         # lengan dekat; berlawanan dengan kaki dekat. Lengan jauh kebalikannya
     walk = []
     for i in range(6):
-        bob = (1, 0, 0)[i % 3]; k = swing[i]
-        im = pose(no_arms(buka), bob, i/6, 1.5, (step[i], step[(i+3) % 6]))
-        arm(im, 25, 43+bob, k); arm(im, 44, 43+bob, -k, .5); walk.append(im)
+        bob = (1, 0, 0)[i % 3]; k = swing[i]; d = k//2 if abs(k) == 2 else 0
+        body = pose(sleeve(no_arms(buka), d), bob, i/6, 1.5, ((step[i][0]+7, step[i][1]), (step[(i+3) % 6][0]-7, step[(i+3) % 6][1])))  # kedua kaki dirapatkan ke bawah pinggul
+        im = Image.new("RGBA", (64, 64)); arm(im, 43, 43+bob, FAR[-k], SK3)      # di belakang badan
+        im.alpha_composite(body); arm(im, 25+d, 43+bob, NEAR[k], SK); walk.append(im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False)}
     sheet = Image.new("RGBA", (64*32, 64*3)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
