@@ -52,5 +52,8 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 
 ## 7. Khusus Hana
 - Pivot, tempo jalan, langkah kaki, arah bot dan palet sama dengan Raka. Sisi dekat = lengan kimono di sisi rambut panjang.
-- Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas.
+- Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas,
+  motif bunga 5 px (kelopak 4, pusat emas), jepit bunga, dan tas serut ungu kecil di pinggul sisi jauh.
+- Hakama terdiri dari dua paruh: paruh jauh lebih gelap dan di belakang, paruh dekat di depan. Tiap paruh mengikuti botnya.
+- Saat diam, tangan dekat memegang tali tas. Saat senang, lengan jauh melambai dari balik badan.
 - Rambut, ekor pita dan rok berayun lebih lambat dari badan. Jangan ada bagian yang menyentuh tepi kanvas, kecuali telapak.

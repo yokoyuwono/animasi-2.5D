@@ -12,6 +12,7 @@ RG, RM, RT = N("642f2b"), N("8c4532"), N("b56a50")                       # rambu
 KR, KR2, KR3 = N("fce8c4"), N("f4d2a5"), N("de9b61")                     # kimono
 TL, TL2, MR, MR2, MR3, EM = N("296c7a"), N("1c5060"), N("f03a38"), N("a51e2e"), N("701024"), N("f8b433")
 SK, SK2, PT, PIPI = N("f8a15a"), N("de9b61"), N("ffffff"), N("e0664a")
+UN, UN2, UN3 = N("443060"), N("2e2848"), N("6a569a")                       # tas kecil
 WJ = {"s": SK, "d": SK2, "k": N("260a0c"), "w": PT, "i": TL, "r": PIPI, "b": N("8c4532")}
 MATA = {"buka": """
 sssssssssssssss
@@ -67,35 +68,64 @@ def ayun(P, y0, y1, amp, fase, lag=0.0):
     """Ujung bawah berayun ke samping, pangkal diam."""
     return {(x+round(amp*max(0, (y-y0)/(y1-y0))**1.3*math.sin(math.tau*(fase-lag-(y-y0)*.012))), y): c for (x, y), c in P.items()}
 
+def bunga(P, x, y, kelopak, pusat=EM):
+    """Bunga 5 px; hanya menempel pada piksel kain yang sudah ada."""
+    x, y = round(x), round(y)
+    for q in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
+        if q in P: P[q] = kelopak
+    if (x, y) in P: P[x, y] = pusat
+    return P
 def lengan(sx, sy, sudut, jauh=False):
     """Lengan kimono lebar; sudut > 0 = ke depan (kanan)."""
     a = math.radians(-sudut); R = lambda P: [(sx+x*math.cos(a)-y*math.sin(a), sy+x*math.sin(a)+y*math.cos(a)) for x, y in P]
     c, c2 = (KR2, KR3) if jauh else (KR, KR2)
     tangan = bentuk(R([(-1, 9), (1, 9), (1, 13), (-1, 13)]), SK2 if jauh else SK)
-    kain = bentuk(R([(-2, 0), (2, 0), (3, 5), (4, 10), (-4, 10), (-3, 5)]), c,
-                  [(R([(-2, 0), (-1, 0), (-2, 10), (-4, 10), (-3, 5)]), c2), (R([(-5, 9), (5, 9), (5, 11), (-5, 11)]), MR2 if jauh else MR), (R([(1, 4), (2, 4), (2, 5), (1, 5)]), EM), (R([(0, 7), (1, 7), (1, 7)]), EM)])
+    kain = bentuk(R([(-2, 0), (2, 0), (3, 5), (5, 11), (-4, 11), (-3, 5)]), c,
+                  [(R([(-2, 0), (-1, 0), (-2, 11), (-4, 11), (-3, 5)]), c2), (R([(-6, 10), (6, 10), (6, 12), (-6, 12)]), MR2 if jauh else MR)])
+    for x, y in ((1, 7), (0, 2)): bunga(kain, *R([(x, y)])[0], MR2 if jauh else PIPI)
     return tangan, kain
+def lengan_tali(b):
+    """Pose diam: siku menekuk, tangan dekat memegang tali tas di dada."""
+    kain = bentuk([(26, 38), (29, 37), (33, 41), (34, 44), (31, 46), (29, 50), (24, 49), (24, 43)], KR,
+                  [([(26, 38), (27, 38), (26, 44), (26, 49), (24, 49), (24, 43)], KR2), (["-", (33, 41), (34, 44)], MR), (["-", (24, 49), (29, 50)], MR), (["-", (31, 45), (28, 42)], KR2)])
+    bunga(kain, 28, 46, PIPI); bunga(kain, 29, 40, PIPI)
+    return {(35+i, 41+j+b): c for j, r in enumerate(((SK, SK), (SK, SK, SK), (SK2, SK, SK), (SK2, SK2))) for i, c in enumerate(r)}, geser(kain, 0, b)
+def tas(F, b, fase, amp):
+    """Kantong serut kecil di pinggul depan; ikut berayun."""
+    T = bentuk([(42, 48), (45, 48), (46, 50), (46, 53), (41, 53), (41, 50)], UN, [(["-", (41, 49), (41, 53)], UN2), (["-", (41, 53), (46, 53)], UN2), (["-", (46, 50), (46, 51)], UN3)])
+    for x in range(42, 46): T[x, 48] = EM
+    T[42, 47] = T[45, 47] = UN3
+    bunga(T, 43, 51, KR); F.put(geser(ayun(T, 46, 53, amp, fase, .1), 0, b), O2)
+def hakama(F, b, fase, amp, kaki, jalan):
+    """Hakama = celana lebar: paruh jauh lalu paruh dekat, masing-masing mengikuti botnya."""
+    for s in (1, 0):
+        dx, up = kaki[s]; fx = (28 if jalan else 26)+dx if s == 0 else 40+dx; hem = 56-up//2; w = 7 if jalan else 8
+        for q, c in bot(s, dx, up, jalan).items(): F.im.putpixel(q, c)
+        L = bentuk([(fx-2, hem-2), (fx+2, hem-2), (fx+2, 59-up), (fx-2, 59-up)], RG if s else RM, [(["-", (fx+1, hem), (fx+1, 59-up)], RM if s else RT)])   # leher bot bertali
+        F.put(L); F.im.putpixel((fx, 58-up), KR3 if s else KR)
+        a, z = (35, 44) if s else (28, 41); c, c2 = (TL2, TL2) if s else (TL, TL2)
+        W = bentuk([(a, 47), (z, 47), (fx+w, hem), (fx-w, hem)], c, [(["-", (a+(z-a)*u, 48), (fx-w+2*w*u, hem)], c2) for u in (.3, .55, .8)]+[([(a, 47), (a+2, 47), (fx-w+3, hem), (fx-w, hem)], c2), (["-", (fx-w, hem), (fx+w, hem)], KR3 if s else EM)])
+        for k in (-4, 3): bunga(W, fx+k, hem-3-(k > 0), KR2 if s else KR)
+        F.put(geser(ayun(W, 48, 57, .8*amp, fase, .05), 0, min(b, 1)))
+
 def bot(sisi, dx, up, jalan):
     P = {q: c for q, c in px(raka()[0]).items() if q[1] >= BOT-1 and (q[0] >= 34) == (sisi == 1)}
     if jalan and sisi == 0: P = {(54-x, y): c for (x, y), c in P.items()}
     if sisi == 1 and jalan: P = {q: GELAP.get(c, c) for q, c in P.items()}
     return geser(P, dx, -up)
 
-def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=-10, jauh=12, kaki=((3, 0), (-3, 0)), jalan=False):
+def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=None, jauh=10, kaki=((3, 0), (-3, 0)), jalan=False):
     F = Fig(); b = bob
-    t, k = lengan(43, 38+b, jauh, True); F.put(t); F.put(k)
+    t, k = lengan(45 if jauh > 90 else 43, 38+b, jauh, True); F.put(t); F.put(k)
     rb = bentuk([(27, 12), (20, 16), (17, 24), (16, 32), (13, 40), (9, 46), (14, 45), (13, 51), (18, 47), (20, 53), (24, 46), (29, 41), (33, 34)], RM,
                 [([(20, 16), (17, 24), (16, 32), (13, 40), (11, 44), (16, 40), (19, 30), (21, 20)], RT), ([(24, 26), (22, 36), (19, 46), (20, 53), (24, 46), (30, 40), (33, 34)], RG),
-                 (["-", (21, 28), (19, 38), (15, 46)], RG), (["-", (26, 30), (24, 40), (21, 48)], O2)])
+                 (["-", (21, 28), (19, 38), (15, 46)], RG), (["-", (26, 30), (24, 40), (21, 48)], O2), (["-", (18, 24), (17, 33), (13, 42)], N("dc9460")), (["-", (23, 32), (20, 42), (19, 49)], RT), (["-", (28, 34), (25, 43)], RM)])
     F.put(geser(ayun(rb, 24, 52, 1.6*amp, fase, .15), 0, b))
-    for s in (1, 0):
-        for q, c in bot(s, *kaki[s], jalan).items(): F.im.putpixel(q, c)
-    rok = bentuk([(28, 47), (44, 47), (46, 52), (48, 57), (24, 57), (26, 52)], TL,
-                 [([(28, 47), (31, 47), (28, 57), (24, 57), (26, 52)], TL2)]+[(["-", (x, 48), (x+(x-36)*.35, 57)], TL2) for x in (34, 38, 42)]+[(["-", (22, 57), (50, 57)], EM)])
-    F.put(geser(ayun(rok, 47, 57, 1.2*amp, fase, .05), 0, min(b, 1)))
+    hakama(F, b, fase, amp, kaki, jalan)
     F.put(geser(bentuk([(29, 35), (43, 35), (45, 39), (44, 45), (28, 45), (27, 39)], KR, [([(27, 39), (29, 35), (31, 35), (30, 45), (28, 45)], KR2),
-        (["-", (31, 35), (37, 42)], TL), (["-", (32, 35), (38, 42)], TL), (["-", (42, 35), (38, 41)], TL), (["-", (36, 35), (39, 38)], SK), (["-", (35, 35), (38, 38)], SK), (["-", (37, 35), (39, 35)], SK), (["-", (41, 42), (42, 42)], EM)]), 0, b))
-    F.put(geser(bentuk([(28, 44), (44, 44), (44, 47), (28, 47)], MR, [(["-", (28, 47), (44, 47)], MR2), (["-", (28, 44), (28, 47)], MR2), ([(36, 44), (38, 44), (38, 47), (36, 47)], EM)]), 0, b))
+        (["-", (31, 35), (37, 42)], TL), (["-", (32, 35), (38, 42)], TL), (["-", (42, 35), (38, 41)], TL), (["-", (36, 35), (39, 38)], SK), (["-", (35, 35), (38, 38)], SK), (["-", (37, 35), (39, 35)], SK), (["-", (33, 35), (39, 42)], MR), (["-", (44, 38), (43, 45)], KR2), (["-", (41, 42), (41, 44)], KR2)]), 0, b))
+    F.put(geser(bentuk([(28, 44), (44, 44), (44, 47), (28, 47)], MR, [(["-", (28, 47), (44, 47)], MR2), (["-", (28, 44), (28, 47)], MR2), (["-", (28, 45), (44, 45)], EM), ([(34, 44), (37, 44), (37, 47), (34, 47)], MR3), (["-", (35, 45), (36, 45)], EM), (["-", (35, 46), (36, 46)], EM)]), 0, b))
+    F.put({(x, 36+b+round((x-31)*1.1)): c for x in range(31, 42) for c in (RM,)}, O2); tas(F, b, fase, amp)
     # kepala: rambut belakang, wajah, poni
     F.put(geser(bentuk([(23, 30), (20, 23), (21, 15), (26, 9), (33, 6), (40, 6), (46, 10), (49, 17), (49, 25), (46, 31), (30, 34)], RG), 0, b))
     F.put({(31+i, 24+b+j): WJ[c] for j, r in enumerate(MATA[mata].strip().split("\n")) for i, c in enumerate(r) if c != "."})
@@ -111,11 +141,12 @@ def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=-10, jauh=12, kaki=((3, 0), 
     F.put(geser(bentuk([(20, 15), (15, 7), (10, 6), (8, 10), (9, 16), (13, 19), (19, 18)], MR, [([(20, 16), (12, 14), (9, 16), (13, 19), (19, 18)], MR2), (["-", (19, 16), (14, 12)], MR3)]), 0, b))
     F.put(geser(bentuk([(21, 14), (21, 7), (25, 2), (30, 2), (31, 6), (28, 11), (23, 15)], MR, [([(22, 15), (26, 9), (31, 5), (28, 11), (23, 15)], MR2), (["-", (22, 13), (25, 8)], MR3)]), 0, b))
     F.put(geser(bentuk([(19, 13), (22, 13), (22, 17), (19, 17)], MR, [(["-", (20, 14), (21, 14)], EM)]), 0, b))
-    t, k = lengan(28, 38+b, dekat); F.put(t); F.put(k); return F.im
+    jp = {(x, y): KR for x in range(47, 50) for y in range(18, 21)}; jp[48, 19] = EM; F.put(geser(jp, 0, b), O2)       # jepit bunga
+    t, k = lengan_tali(b) if dekat is None else lengan(28, 38+b, dekat); F.put(k); F.put(t); return F.im
 
 def kilau(im, t):
     """Bintang kecil seperti di klip Senang milik Raka."""
-    for x, y, f in ((55, 20, 0), (58, 29, 2), (6, 36, 4)):
+    for x, y, f in ((57, 13, 0), (58, 50, 2), (5, 38, 4)):
         if (t+f) % 6 < 4:
             r = 1 if (t+f) % 6 in (0, 3) else 2
             for d in range(-r, r+1): im.putpixel((x+d, y), EM); im.putpixel((x, y+d), EM)
@@ -126,7 +157,10 @@ def build():
     idle = [pose("kedip" if i == 6 else "buka", 1 if i % 4 >= 2 else 0, i/4) for i in range(8)]
     step = [(4, 0), (1, 0), (-2, 0), (-5, 2), (0, 3), (5, 1)]; sw = (-30, -14, 16, 38, 16, -14)
     walk = [pose("buka", (1, 0, 0)[i % 3], i/6, 1.4, sw[i], sw[(i+3) % 6], ((step[i][0]+6, step[i][1]), (step[(i+3) % 6][0]-6, step[(i+3) % 6][1])), True) for i in range(6)]
-    senang = [kilau(pose("senang" if 1 <= i <= 14 else "kedip", (0, 1, 1, 0)[i % 4], i/8, 1.2, 20, 30), i) if 2 <= i <= 13 else pose("senang" if 1 <= i <= 14 else "kedip", (0, 1, 1, 0)[i % 4], i/8, 1.2, 5, 20) for i in range(16)]
+    senang = []
+    for i in range(16):                    # lengan jauh melambai dari balik badan
+        im = pose("senang" if 1 <= i <= 14 else "kedip", (0, 1, 1, 0)[i % 4], i/8, 1.2, None, (40, 90)[i % 15 == 1] if not 2 <= i <= 13 else (98, 116)[i//2 % 2])
+        senang.append(kilau(im, i) if 2 <= i <= 13 else im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (senang, [4]*16, False)}
     OUT.mkdir(parents=True, exist_ok=True); sheet = Image.new("RGBA", (64*16, 64*3)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
