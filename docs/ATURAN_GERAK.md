@@ -96,3 +96,7 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Latar dan benda kisah dibuat oleh `tools/build_kisah.py`: lapisan 320x360, layar 180x320 di tengah, tanah y=260.
 - Kamera bergerak per piksel video (1080x1920), bukan per piksel seni: satu piksel seni = 6 piksel video, jadi pembulatan ke piksel seni membuat gerak patah.
 - Gerak memakai kurva halus di awal dan akhir, 60 fps. Tokoh tetap beranimasi per tick.
+- Setiap geser atau zoom harus menjelaskan sesuatu: kamera tiba di benda yang disebut narasi pada saat kata itu muncul (gembok, jala, kepala desa, zushi, Tokyo di peta). Zoom menjauh dipakai untuk memperlihatkan akibat atau reaksi.
+- Kunci kamera (detik, x, y, zoom) ada di `JADWAL_` dalam `tools/video_kisah.py`; lintasannya dihaluskan, perubahan gerak paling besar sekitar 1 piksel video per frame (`cek`).
+- Narasi memakai pita gelap di sepertiga atas. Kalau benda penting ada di sana (naga), teks pindah ke bawah. Papan nama menunjuk benda dan tidak boleh menutup wajah atau narasi.
+- Benda yang runtuh atau mendarat bergerak sungguhan; jangan memudarkan dua gambar besar yang membuat latar tembus pandang.
