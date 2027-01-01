@@ -127,3 +127,12 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Layar ponsel tanpa nama aplikasi; layar berangka memakai tulisan "simulasi". Angka berjalan: layar `tagihan_kosong` ditimpa `angka_besar`.
 - Uang adalah gambar karangan: tanpa tokoh, nilai, atau tulisan bank.
 - `kalender`: frame n*5 = hari n+1 diam, empat frame sesudahnya lembar terbalik.
+
+### Video pinjol (`tools/video_pinjol.py`)
+
+- Teks narasi tidak boleh menutupi angka, jam, atau wajah yang sedang dijelaskan. Geser kamera dulu; kalau tidak cukup, isi letak teks sebagai unsur keempat di `NARASI`.
+- Benda besar (ponsel, kalender) memudar sebelum kamera pindah ke kejadian berikutnya.
+- Galian di adegan 7 memakai `lubang_penuh.png`: tanah utuh dipotong di garis `dasar(t)`, jadi Danu selalu berdiri tepat di dasar galian.
+- Adegan teror memakai satu latar panjang `lorong()` (kamar, rumah ibu, gudang bos) supaya kamera menggeser tanpa potongan. Kecepatan kamera paling tinggi 40 px per frame.
+- Klip Danu untuk penutup: `teror`, `lega`, `tengadah`, `naik`. Tali di klip `naik` tegak di x=52, 16 px di kanan pivot; balik gambarnya kalau tali ada di kirinya.
+- Semua angka uang diberi kata "simulasi".

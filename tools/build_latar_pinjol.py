@@ -180,7 +180,7 @@ def kamar():
     return [("dinding", c, .8), ("lantai", e, 1)]
 
 # ---------- lubang tinggi ----------
-LH = 1560; LANTAI = (540, 870, 1240); MUKA = 260
+PENUH = None; LH = 1560; LANTAI = (540, 870, 1240); MUKA = 260
 RUANG = ((MUKA, 540, 92, 228), (540, 556, 130, 228), (556, 870, 112, 242), (870, 886, 112, 194), (886, 1240, 82, 204))                # (y0, y1, kiri, kanan)
 TN = ((300, ("#4c3050", "#6c4858", "#8c6460", "#b08870", "#d4b088")), (470, ("#54283c", "#7c3c40", "#a85848", "#cc7c54", "#eca86c")), (700, ("#44243c", "#683444", "#8c4c4c", "#ac6c58", "#cc9470")), (930, ("#302440", "#4c3450", "#684860", "#88646c", "#ac8880")), (1160, ("#241f40", "#383054", "#504468", "#6c5c7c", "#8c7c94")), (LH, ("#171a38", "#242848", "#343a5c", "#4a5274", "#687494")))
 def redup(y): return min(1, max(0, (y-380)/900))
@@ -220,7 +220,7 @@ def lubang():
     im.alpha_composite(tepi(BW, "#241434")); tn = np.array(im)
     # permukaan: paving dan tanah gembur
     im = Image.fromarray(tn, "RGBA"); d = ImageDraw.Draw(im); R(d, 0, MUKA, W, 15, "#8c7078"); R(d, 0, MUKA, W, 2, "#f0cca0"); [(R(d, x, MUKA, 1, 11, "#4c3450"), R(d, x+1, MUKA+2, 1, 8, "#b89890")) for x in range(3, W, 17)]; R(d, 0, MUKA+11, W, 2, "#4c3450"); R(d, 0, MUKA+13, W, 5, "#c89c74"); [d.point((x, MUKA+13+(x*7) % 5), fill="#8c6458") for x in range(0, W, 2)]; tn = np.array(im)
-    a = tn; a[:MUKA] = 0; a[rongga] = 0; m = ~rongga; m[:MUKA] = False
+    a = tn; a[:MUKA] = 0; global PENUH; PENUH = Image.fromarray(gelapkan(a.copy(), .62), "RGBA"); a[rongga] = 0; m = ~rongga; m[:MUKA] = False
     def geser(M, dx, dy): o = np.zeros_like(M); h, w = M.shape; o[max(0, dy):h+min(0, dy), max(0, dx):w+min(0, dx)] = M[max(0, -dy):h-max(0, dy), max(0, -dx):w-max(0, dx)]; return o
     for dx, dy, w, c in ((0, 3, 0, 4), (0, 2, 0, 4), (0, 1, 0, 4)): e = m & geser(rongga, dx, dy); a[e] = RP[st[e], c]                # lantai kena cahaya
     for dx in (1, 2, 3): e = m & (geser(rongga, dx, 0) | geser(rongga, -dx, 0)); a[e] = RP[st[e], 0 if dx == 1 else 1 if dx == 2 else a[e].shape[1]-2] if dx < 3 else a[e]
@@ -278,6 +278,7 @@ def build(pilih=()):
     for n, f in SEMUA.items():
         if pilih and n not in pilih: continue
         M["scenes"][n] = [{"file": f"{n}_{i}_{j}.png", "parallax": q} for i, (j, im, q) in enumerate(f()) if im.save(LT/f"{n}_{i}_{j}.png", optimize=True) is None]
+    if PENUH: PENUH.save(LT/"lubang_penuh.png", optimize=True)                                        # tanah utuh: dipotong mengikuti galian di video
     if not pilih or "tanah" in pilih:
         BD.mkdir(parents=True, exist_ok=True); M["props"] = {}
         for n, F in tanah().items(): lembar(F).save(BD/f"{n}.png", optimize=True); M["props"][n] = {"w": F[0].width, "h": F[0].height, "frames": len(F)}

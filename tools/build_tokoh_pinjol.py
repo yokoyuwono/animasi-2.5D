@@ -28,6 +28,18 @@ ssssssdssssssss
 erssssssssssbrs
 ddssskkkssssbbe
 .edskssskssssbe
+...eddssdde....""", "tengadah": """
+ddskkssssskksdd
+sskksssssssskks
+sssssssssssssss
+skkkkssssskkkks
+swkjwssssswkjws
+swiiwssssswiiws
+swwwwssssswwwws
+sssssssssssssss
+srrsssssssssrrs
+ssssssdssssssss
+ddssskkkkssssdd
 ...eddssdde....""", "lelah": """
 ddsssssssssssdd
 ssskkssssskksss
@@ -201,6 +213,12 @@ def klip():
     for a, c, b, m, e in (((28, 47), (40, 51), 2, 5, "lelah"), ((29, 49), (41, 54), 3, 8, "kuat"), ((26, 47), (40, 47), 2, 3, "kuat"), ((28, 48), (41, 40), 0, -3, "kuat"), ((26, 45), (40, 45), 1, 2, "lelah")):
         A, C_ = (29+round(m*11/30), 39+b), (43+round(m*11/30), 39+b); L = math.hypot(c[0]-a[0], c[1]-a[1]); ux, uy = (c[0]-a[0])/L, (c[1]-a[1])/L; n = (a[0]-ux, a[1]-uy)
         g.append(D(((-3, 4), (a[0]-A[0], a[1]-A[1])), ((1, 5), (c[0]-C_[0], c[1]-C_[1])), b, m, mata=e, kaki=((-3, 0), (3, 0)), kotak=False, fase=len(g)/5, amp=1.4, depan=None, alat=(sekop(*n, n[0]+ux*23, n[1]+uy*23), c)))
+    import tokoh_ibu_bos as IB
+    K["danu", "teror"] = ([D(((2, 5), (10, 3)), ((-1, 5), (0, 4)), (0, 0, 1, 1, 0, 0)[i], 1, mata="kaget", fase=i/6, kotak=False, depan=IB.ponsel(41+(0, 1, 0, -1, 0, 0)[i], 39+(0, 0, 1, 1, 0, 0)[i])) for i in range(6)], [3, 3, 3, 3, 8, 8], True)
+    K["danu", "lega"] = ([D(((2, 5), (10, 3)), ((-1, 5), (0, 4)), i % 4//2, 0, mata="senang" if i > 1 else "buka", fase=i/6, kotak=False, depan=geser(ponsel(41, 39), 0, i % 4//2)) for i in range(6)], [8]*6, True)
+    K["danu", "tengadah"] = ([D(((-2, 5), (-1, 10)), ((2, 5), (4, 10)), i % 4//2, -3, mata="kedip" if i == 5 else "tengadah", fase=i/6, kotak=False) for i in range(6)], [8]*5+[4], True)
+    t = {(x, y): IB.TL[1] if (x+y) % 4 == 0 else IB.TL[3] if (x+y) % 4 == 2 else IB.TL[2] for x in (51, 52, 53) for y in range(-10, 66)}                 # tali tegak lurus di x=52 (16 px di depan pivot)
+    K["danu", "naik"] = ([D(((8, 7), (21, 6)), ((5, 3), (8, 2)), (0, 0, 1, 1)[i], 2, mata="senang" if i == 3 else "tengadah", kaki=((8, 0), (8, 0)), fase=i/4, kotak=False, alat=(t, (52, 41+(0, 0, 1, 1)[i]))) for i in range(4)], [8]*4, True)
     K["danu", "gali"] = (g, [5, 6, 4, 5, 5], True)
     for r in ("depan", "belakang", "asli"): K["penolong", r] = ([penolong(r, (0, 0, 1, 1, 0, 0, -1, -1)[i], i/8) for i in range(8)], [4]*8, True)
     import tokoh_ibu_bos; K.update(tokoh_ibu_bos.klip()); return K

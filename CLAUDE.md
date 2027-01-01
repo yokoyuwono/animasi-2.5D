@@ -8,3 +8,4 @@
 - Cerita 15 detik diatur di `CER` dalam `demo/chibi_template.html`; render dengan `tools/musik_cerita.py` lalu `tools/render_cerita.js`.
 - Kisah "yang datang sekop" (pinjol): tokoh dari `tools/build_tokoh_pinjol.py`, periksa dengan `tools/pratinjau_pinjol.py`; latar dari `tools/build_latar_pinjol.py`, periksa dengan `tools/pratinjau_latar_pinjol.py`; benda dari `tools/build_benda_pinjol.py`, periksa dengan `tools/pratinjau_benda_pinjol.py`; aturannya di `docs/ATURAN_GERAK.md` bagian 10.
 - Video kisah 60 detik: kamera, teks, dan adegan di `tools/video_kisah.py` (butuh `opencv-python-headless`), musik di `tools/musik_kisah.py`; jalankan `cek` dan `lembar` sebelum `video`.
+- Video kisah pinjol 60 detik: adegan, kamera, dan teks di `tools/video_pinjol.py` (mesinnya dari `video_kisah.py`), musik di `tools/musik_pinjol.py`; jalankan `cek` dan `lembar` sebelum `video`.

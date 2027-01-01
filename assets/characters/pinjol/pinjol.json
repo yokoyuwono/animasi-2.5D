@@ -38,8 +38,54 @@
      ],
      "loop": true
     },
-    "gali": {
+    "teror": {
      "row": 2,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      8,
+      8
+     ],
+     "loop": true
+    },
+    "lega": {
+     "row": 3,
+     "ticks": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "loop": true
+    },
+    "tengadah": {
+     "row": 4,
+     "ticks": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      4
+     ],
+     "loop": true
+    },
+    "naik": {
+     "row": 5,
+     "ticks": [
+      8,
+      8,
+      8,
+      8
+     ],
+     "loop": true
+    },
+    "gali": {
+     "row": 6,
      "ticks": [
       5,
       6,
