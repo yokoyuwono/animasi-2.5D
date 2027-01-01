@@ -40,11 +40,44 @@ def pose(src, bob, phase, amp, legs=((0, 0), (0, 0))):
         if 0 <= x < 64 and 0 <= y < 64: im.putpixel((x, y), c)
     return im
 
+O, TEAL, SK, SK2, BR, BR2 = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,) for h in ("32082a", "276e7a", "f9a159", "b76b50", "8b4530", "632f2a")]
+def no_arms(src):
+    """Lepas kedua lengan bawah; bekasnya ditutup mantel dan garis tepi."""
+    im = src.copy()
+    for y in range(43, 51):
+        for x in range(20, 27):
+            if x == 26 and y > 45: continue                      # tas tetap utuh
+            im.putpixel((x, y), (0, 0, 0, 0) if x < 24 else O if x == 24 else TEAL)
+        if y >= 46:
+            for x in range(45, 49): im.putpixel((x, y), O if x == 45 else (0, 0, 0, 0))
+    for q in ((43, 43), (44, 43), (43, 44)): im.putpixel(q, TEAL)
+    return im
+
+SWING = {2: ((1, 3), (5, 3)), 1: ((0, 3), (2, 5)), -1: ((-1, 3), (-2, 5)), -2: ((-2, 3), (-4, 5))}   # siku, tangan
+def arm(im, sx, sy, f, back=1):
+    """Lengan bawah bersiku. f: 2 = ayun depan penuh, -2 = belakang penuh; back: seberapa jauh ke belakang."""
+    (ex, ey), (hx, hy) = SWING[f]
+    if f < 0: ex, hx = round(ex*back), round(hx*back)
+    path = [(ex*k/3, ey*k/3) for k in range(4)]+[(ex+(hx-ex)*k/4, ey+(hy-ey)*k/4) for k in range(1, 5)]; P = {}
+    for k, (x, y) in enumerate(path):
+        lo, hi = (BR2, BR) if k in (4, 5) else (SK2, SK)
+        for dx in (-1, 0, 1):
+            for dy in (0, 1) if k < 6 else (-1, 0, 1): P[sx+round(x)+dx, sy+round(y)+dy] = lo if dx < 0 and k < 6 else hi
+    for x, y in P:
+        for q in ((x-1, y), (x+1, y), (x, y+1), (x, y-1)):
+            if q not in P and q[1] >= sy: im.putpixel(q, O)
+    for q, c in P.items(): im.putpixel(q, c)
+
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
     step = [(4, 0), (1, 0), (-2, 0), (-5, 1), (0, 2), (5, 1)]          # 3 menapak (mundur 3 px), 3 mengayun
-    walk = [pose(buka, (1, 0, 0)[i % 3], i/6, 1.5, (step[i], step[(i+3) % 6])) for i in range(6)]
+    swing = (-2, -1, 1, 2, 1, -1)         # lengan kiri; berlawanan dengan kaki kiri, lengan kanan kebalikannya
+    walk = []
+    for i in range(6):
+        bob = (1, 0, 0)[i % 3]; k = swing[i]
+        im = pose(no_arms(buka), bob, i/6, 1.5, (step[i], step[(i+3) % 6]))
+        arm(im, 25, 43+bob, k); arm(im, 44, 43+bob, -k, .5); walk.append(im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False)}
     sheet = Image.new("RGBA", (64*32, 64*3)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
