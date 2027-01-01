@@ -53,7 +53,7 @@ for n, (wm, lo, hi) in TINGKAT.items():
         for i in range(len(c["ticks"])):
             f = ks.crop((i*96, c["row"]*72, i*96+96, c["row"]*72+72)); b = f.getbbox(); w, d = rinci(f); nk += 1
             if (n, k) == ("biksu", "tidur"):                                               # kepala, leher dan badan harus menyambung: tiap kolom dari kepala sampai selimut berisi di poros badan
-                cek(all(f.getpixel((x, y))[3] for x in range(8, 88) for y in range(50, 56)), f"{n} {k} {i+1}: ada celah antara kepala dan badan"); cek(b[0] > 0 and b[2] < 96 and b[3] == 72, f"{n} {k} {i+1}: terpotong {b}"); continue
+                cek(all(f.getpixel((x, y))[3] for x in range(8, 88) for y in range(54, 61)), f"{n} {k} {i+1}: ada celah antara kepala dan badan"); cek(b[0] > 0 and b[2] < 96 and b[3] == 72, f"{n} {k} {i+1}: terpotong {b}"); continue
             cek(lo <= d <= hi, f"{n} {k} {i+1}: di luar tingkatnya (kepadatan {d:.0f}, batas {lo}-{hi})"); cek((b[3] == 72 or k == "senang") and b[0] > 0 and b[1] > 0 and b[2] < 96, f"{n} {k} {i+1}: terpotong atau melayang {b}")
             cek(not any(r > 200 and g < 75 and bl < 75 for r, g, bl, _ in px_(f).values()), f"{n} {k} {i+1}: memakai merah terang milik tokoh utama")
 print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))+nh+nk} frame sesuai aturan"); sys.exit(bool(gagal))
