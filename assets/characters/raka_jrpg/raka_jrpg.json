@@ -1,0 +1,63 @@
+{
+ "spec": "px64/1.0",
+ "character": "raka_jrpg",
+ "frame": {
+  "w": 64,
+  "h": 64
+ },
+ "tick_ms": 41.6667,
+ "mirror": {
+  "w": "e",
+  "sw": "se",
+  "nw": "ne"
+ },
+ "sheet": {
+  "file": "raka_jrpg_sheet.png",
+  "columns": 4,
+  "rows": 3
+ },
+ "clips": {
+  "idle_e": {
+   "row": 0,
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true,
+   "pivot": {
+    "x": 32,
+    "y": 60
+   }
+  },
+  "idle_se": {
+   "row": 1,
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true,
+   "pivot": {
+    "x": 32,
+    "y": 54
+   }
+  },
+  "idle_ne": {
+   "row": 2,
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true,
+   "pivot": {
+    "x": 32,
+    "y": 54
+   }
+  }
+ }
+}
