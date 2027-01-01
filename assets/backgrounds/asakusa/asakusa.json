@@ -1,0 +1,45 @@
+{
+ "tile": {
+  "w": 720,
+  "h": 180
+ },
+ "ground_y": 160,
+ "layers": [
+  {
+   "file": "lapis_0.png",
+   "name": "Langit dan matahari",
+   "speed": 0,
+   "front": false
+  },
+  {
+   "file": "lapis_1.png",
+   "name": "Gunung Fuji dan kota jauh",
+   "speed": 0.08,
+   "front": false
+  },
+  {
+   "file": "lapis_2.png",
+   "name": "Skytree dan Tokyo Tower",
+   "speed": 0.2,
+   "front": false
+  },
+  {
+   "file": "lapis_3.png",
+   "name": "Pagoda, atap rumah, sakura",
+   "speed": 0.45,
+   "front": false
+  },
+  {
+   "file": "lapis_4.png",
+   "name": "Gerbang, toko, jalan",
+   "speed": 1,
+   "front": false
+  },
+  {
+   "file": "lapis_5.png",
+   "name": "Ranting depan",
+   "speed": 1.25,
+   "front": true
+  }
+ ]
+}
