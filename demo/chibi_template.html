@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Coba Raka chibi</title>
+<meta name="claude:search" content="Demo interaktif karakter pixel art 64x64 bergaya JRPG. Pemain menggerakkan karakter ke kiri dan kanan di padang senja, lalu menekan tombol untuk ekspresi senang. Ada pengatur kecepatan putar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#2b1a3a;color:#fbe8c4;color-scheme:dark;font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+canvas{display:block;width:100%;height:min(66vh,620px);image-rendering:pixelated;background:#f4a25e;touch-action:none}
+main{width:100%;max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
+h1{margin:0;font-size:32px;line-height:1.05}p{margin:0}
+div{display:flex;flex-wrap:wrap;gap:10px}
+button{flex:1 1 90px;min-height:52px;border:0;border-radius:6px;background:#26707c;color:#fff;font:inherit;font-size:18px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+button:active,button[aria-pressed=true]{background:#c22f33}:focus-visible{outline:3px solid #f9b634;outline-offset:2px}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap"></head><body>
+<canvas id="c" role="img" aria-label="Raka berdiri di padang senja"></canvas>
+<main><h1>Coba Raka chibi</h1>
+<div><button id="kiri">Kiri</button><button id="kanan">Kanan</button><button id="senang">Senang</button><button id="lambat" aria-pressed="false">Gerak lambat</button></div>
+<p>Tahan Kiri atau Kanan untuk berjalan. Di keyboard: panah atau A/D, dan spasi untuk senang.</p></main>
+<script>{
+const M=/*META*/,img=new Image(),c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
+const H=120,hold={};let W=200,x=0,dir=1,clip='idle',fr=0,tk=0,last=0,slow=1,cam=0;
+const size=()=>{W=Math.max(72,Math.round(H*c.clientWidth/c.clientHeight));c.width=W;c.height=H};new ResizeObserver(size).observe(c);size();
+const set=n=>{if(clip!==n){clip=n;fr=tk=0}},R=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(a),Math.round(b),w,h)},rnd=n=>{const s=Math.sin(n*91.7)*4375.5;return s-Math.floor(s)};
+function ridge(par,base,amp,col){for(let i=0;i<W;i++){const u=i+Math.round(cam*par),h=base+Math.round(amp*(Math.sin(u*.021)+.5*Math.sin(u*.053+1)));R(i,h,1,H-h,col)}}
+function scene(){['#f4a25e','#f7b56c','#fac77f','#fcd898'].forEach((k,i)=>R(0,i*20,W,i<3?20:60,k));
+ const sx=Math.round(W*.72);for(let y=-13;y<=13;y++){const w=Math.round(Math.sqrt(182-y*y));R(sx-w,44+y,w*2,1,'#fff0c2')}
+ ridge(.15,64,7,'#c9766a');ridge(.35,78,6,'#8b4a66');ridge(.6,91,4,'#55315a');
+ R(0,100,W,20,'#3d7a5c');R(0,100,W,2,'#7fb36a');R(0,110,W,10,'#2c5a50');
+ const o=Math.round(cam);for(let k=Math.floor(o/9)-1;k<(o+W)/9+1;k++){const px=k*9-o+Math.floor(rnd(k)*6),y=103+Math.floor(rnd(k+.5)*12);R(px,y,1,2,'#7fb36a');R(px+1,y+1,1,1,'#7fb36a');if(rnd(k+.2)>.86)R(px,y-1,2,2,'#f9b634')}}
+function draw(){scene();const cx=Math.round(x-cam),y=106;R(cx-14,y-2,28,4,'#24484a');R(cx-11,y-3,22,6,'#24484a');
+ g.save();g.translate(cx,0);g.scale(dir,1);g.drawImage(img,fr*64,M.clips[clip].row*64,64,64,-M.pivot.x,y-64,64,64);g.restore()}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=t;const v=(hold.kanan?1:0)-(hold.kiri?1:0);
+ if(v){dir=v;set('walk');x+=v*M.walk_px_per_s*dt}else if(clip==='walk')set('idle');
+ cam+=(x-W/2-cam)*(still?1:Math.min(1,dt*6));
+ const k=M.clips[clip];if(!(still&&clip==='idle'))tk+=dt*1e3/M.tick_ms;
+ while(tk>=k.ticks[fr]){tk-=k.ticks[fr];if(++fr>=k.ticks.length){fr=0;if(!k.loop){set('idle');break}}}
+ draw();requestAnimationFrame(loop)}
+const happy=()=>{clip='';set('senang')};
+for(const d of['kiri','kanan']){const b=$(d);b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);hold[d]=1});for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>hold[d]=0);b.addEventListener('contextmenu',e=>e.preventDefault())}
+const K={ArrowLeft:'kiri',a:'kiri',A:'kiri',ArrowRight:'kanan',d:'kanan',D:'kanan'};
+addEventListener('keydown',e=>{if(K[e.key]){hold[K[e.key]]=1;e.preventDefault()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)happy()}});
+addEventListener('keyup',e=>{if(K[e.key])hold[K[e.key]]=0});addEventListener('blur',()=>hold.kiri=hold.kanan=0);
+$('senang').addEventListener('click',happy);$('lambat').addEventListener('click',e=>{slow=slow===1?.25:1;e.currentTarget.setAttribute('aria-pressed',slow<1)});
+img.onload=()=>{cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})};img.src='data:image/png;base64,/*SHEET*/';
+}</script></body></html>
