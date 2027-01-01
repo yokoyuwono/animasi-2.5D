@@ -57,8 +57,8 @@
     "Nanti saja"
    ],
    "results": [
-    "menikmati ramen shoyu",
-    "menikmati ramen miso"
+    "mendapat ramen shoyu",
+    "mendapat ramen miso"
    ],
    "item": 0,
    "file": "ramen.png",
@@ -96,8 +96,8 @@
     "Nanti saja"
    ],
    "results": [
-    "menikmati dango mitarashi",
-    "menikmati dango hanami"
+    "mendapat dango mitarashi",
+    "mendapat dango hanami"
    ],
    "item": 2,
    "file": "dango.png",
@@ -135,8 +135,8 @@
     "Nanti saja"
    ],
    "results": [
-    "membawa pulang kipas",
-    "membawa pulang daruma"
+    "mendapat kipas",
+    "mendapat daruma"
    ],
    "item": 4,
    "file": "oleh_oleh.png",
@@ -188,5 +188,159 @@
   "file": "barang.png",
   "w": 34,
   "h": 32
+ },
+ "held": {
+  "file": "genggam.png",
+  "w": 18,
+  "h": 16
+ },
+ "bag": {
+  "file": "tas.png",
+  "w": 172,
+  "h": 244,
+  "slots": [
+   [
+    28,
+    43,
+    36,
+    36
+   ],
+   [
+    68,
+    43,
+    36,
+    36
+   ],
+   [
+    108,
+    43,
+    36,
+    36
+   ],
+   [
+    28,
+    82,
+    36,
+    36
+   ],
+   [
+    68,
+    82,
+    36,
+    36
+   ],
+   [
+    108,
+    82,
+    36,
+    36
+   ]
+  ],
+  "buttons": [
+   [
+    28,
+    43,
+    36,
+    36
+   ],
+   [
+    68,
+    43,
+    36,
+    36
+   ],
+   [
+    108,
+    43,
+    36,
+    36
+   ],
+   [
+    28,
+    82,
+    36,
+    36
+   ],
+   [
+    68,
+    82,
+    36,
+    36
+   ],
+   [
+    108,
+    82,
+    36,
+    36
+   ],
+   [
+    27,
+    183,
+    118,
+    20
+   ],
+   [
+    27,
+    207,
+    118,
+    20
+   ]
+  ],
+  "names": [
+   "Ramen Shoyu",
+   "Ramen Miso",
+   "Dango Mitarashi",
+   "Dango Hanami",
+   "Kipas",
+   "Daruma"
+  ],
+  "notes": [
+   "Kuah kecap asin yang bening dan gurih.",
+   "Kuah miso kental dengan jagung dan mentega.",
+   "Dibakar, lalu disiram saus kecap manis.",
+   "Tiga warna, teman melihat bunga sakura.",
+   "Bergambar sakura. Sejuk untuk sore hari.",
+   "Boneka harapan dari Jepang. Tidak mudah jatuh!"
+  ]
+ },
+ "notes": {
+  "file": "ket.png",
+  "w": 120,
+  "h": 34
+ },
+ "bagButtons": {
+  "file": "tombol_tas.png"
+ },
+ "counts": {
+  "file": "jumlah.png"
+ },
+ "story": [
+  {
+   "file": "cerita_0.png",
+   "w": 98,
+   "h": 22,
+   "text": "Hana, lihat! Itu Skytree, tingginya 634 meter!"
+  },
+  {
+   "file": "cerita_1.png",
+   "w": 102,
+   "h": 22,
+   "text": "Ini Kaminarimon, gerbang menuju kuil Senso-ji."
+  },
+  {
+   "file": "cerita_2.png",
+   "w": 120,
+   "h": 22,
+   "text": "Kuil tertua di Tokyo. Ayo kita berdoa!"
+  },
+  {
+   "file": "cerita_3.png",
+   "w": 113,
+   "h": 11,
+   "text": "Lalu makan dango bersama!"
+  }
+ ],
+ "storyTitle": {
+  "file": "cerita_judul.png"
  }
 }

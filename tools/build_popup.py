@@ -142,9 +142,9 @@ def daruma():
     return _tepi(im)
 KAYU_B = ("#9a6246", "#c98f62", "#6b3d38")
 TOKO = [  # id, x di jalan, judul, teks, warna papan, warna tirai, [(tombol, kalimat hasil, gambar)]
-    ("ramen", 463, "Kedai Ramen", "Kuahnya direbus pelan sejak pagi. Silakan duduk, mau ramen yang mana?", "#2c4a5c", ("#8a4a66", "#a8627c"), [("Shoyu", "menikmati ramen shoyu", ramen_shoyu), ("Miso", "menikmati ramen miso", ramen_miso)]),
-    ("dango", 625, "Warung Dango", "Kue beras kenyal, tiga butir satu tusuk. Baru saja matang, lho!", "#5d3a58", ("#3d7480", "#5d98a0"), [("Mitarashi", "menikmati dango mitarashi", dango_mitarashi), ("Hanami", "menikmati dango hanami", dango_hanami)]),
-    ("oleh_oleh", 41, "Oleh-oleh Asakusa", "Bawa pulang kenangan dari Asakusa. Daruma dipercaya membawa keberuntungan.", "#5d3a58", ("#3d7480", "#5d98a0"), [("Kipas", "membawa pulang kipas", kipas), ("Daruma", "membawa pulang daruma", daruma)])]
+    ("ramen", 463, "Kedai Ramen", "Kuahnya direbus pelan sejak pagi. Silakan duduk, mau ramen yang mana?", "#2c4a5c", ("#8a4a66", "#a8627c"), [("Shoyu", "mendapat ramen shoyu", ramen_shoyu), ("Miso", "mendapat ramen miso", ramen_miso)]),
+    ("dango", 625, "Warung Dango", "Kue beras kenyal, tiga butir satu tusuk. Baru saja matang, lho!", "#5d3a58", ("#3d7480", "#5d98a0"), [("Mitarashi", "mendapat dango mitarashi", dango_mitarashi), ("Hanami", "mendapat dango hanami", dango_hanami)]),
+    ("oleh_oleh", 41, "Oleh-oleh Asakusa", "Bawa pulang kenangan dari Asakusa. Daruma dipercaya membawa keberuntungan.", "#5d3a58", ("#3d7480", "#5d98a0"), [("Kipas", "mendapat kipas", kipas), ("Daruma", "mendapat daruma", daruma)])]
 def meja(t, pilih):
     """Ilustrasi 112x80: isi toko dengan dua barang di meja; barang terpilih diberi nampan merah dan cahaya."""
     id, _, _, _, _, tirai, barang = t; im = Image.new("RGBA", (112, 80)); d = ImageDraw.Draw(im)
@@ -183,6 +183,34 @@ def jendela_toko(t, pilih=0, tekan=False):
     sakura(d, 86, 177)
     for i, (n, q) in enumerate(zip([b[0] for b in t[6]]+["Nanti saja"], TOMBOL)): tombol(d, *q[:3], n, mode(i, pilih, tekan), q[3])
     return im
+# ---- makanan di tangan, sel 18x16; titik pegang = tengah bawah ----
+def genggam(j):
+    im = Image.new("RGBA", (18, 16)); d = ImageDraw.Draw(im)
+    if j < 2:
+        c, hi, lo, k = (("#b9473f", "#dc6a55", "#7d3d4c", "#b5683a"), ("#3f6f8c", "#6fa3b8", "#2c4a68", "#e0943c"))[j]
+        for i in range(7): w = (7, 7, 6, 6, 5, 4, 3)[i]; R(d, 9-w, 8+i, 2*w, 1, c); R(d, 9-w, 8+i, 1, 1, lo); R(d, 9+w-2, 8+i, 1, 1, hi)
+        R(d, 2, 7, 14, 1, hi); R(d, 3, 6, 12, 2, k); R(d, 4, 6, 3, 1, "#fff3d6"); R(d, 8, 6, 3, 1, "#f6d98f"); R(d, 12, 3, 2, 4, "#3b5a50") if j == 0 else R(d, 12, 6, 2, 1, "#ffd24a")
+    else:
+        W = ["#e9c48a"]*3 if j == 2 else ["#9cc07a", "#fbeedd", "#f09bb0"]; d.line((6, 14, 16, 1), fill="#c98f62")
+        for i, c in enumerate(W):                                              # tusuk miring, butir di luar siluet tangan
+            a, b = 7+i*3, 9-i*4; R(d, a, b-1, 4, 5, c); R(d, a-1, b, 6, 3, c); R(d, a, b-1, 2, 1, "#fff6e0"); j == 2 and (R(d, a, b-1, 4, 3, "#85421f"), R(d, a-1, b, 2, 2, "#85421f"), R(d, a, b-1, 2, 1, "#d98a4a"))
+    return _tepi(im)
+# ---- tas barang ----
+KET = [("Ramen Shoyu", "Kuah kecap asin yang bening dan gurih."), ("Ramen Miso", "Kuah miso kental dengan jagung dan mentega."), ("Dango Mitarashi", "Dibakar, lalu disiram saus kecap manis."),
+       ("Dango Hanami", "Tiga warna, teman melihat bunga sakura."), ("Kipas", "Bergambar sakura. Sejuk untuk sore hari."), ("Daruma", "Boneka harapan dari Jepang. Tidak mudah jatuh!")]
+LACI = [[28+i*40, 43+j*39, 36, 36] for j in range(2) for i in range(3)]
+def jendela_tas():
+    im = Image.new("RGBA", (172, 244)); d = ImageDraw.Draw(im); x, y, w, h = 10, 20, 152, 216
+    kotak(d, x, y, w, h, ("#4f4a86", "#7f78b5", "#332e5c")); sudut(d, x, y, w, h); atap_jendela(d, x, 5, w); papan(d, x+w//2, 17, "Tas Barang", "#332e5c")
+    for a, b, p, q in LACI: R(d, a, b, p, q, TINTA); R(d, a+1, b+1, p-2, q-2, "#dcb98a"); R(d, a+1, b+1, p-2, 2, "#b98f66"); R(d, a+1, b+1, 1, q-2, "#b98f66"); R(d, a+1, b+q-2, p-2, 1, KERTAS)
+    for i in range(27, 145, 4): R(d, i, 177, 2, 1, KERTAS3)
+    sakura(d, 86, 177); return im
+def teks_gambar(t, w, judul=None, warna=TINTA):
+    B_ = bungkus(t, w); n = len(B_)+bool(judul); im = Image.new("RGBA", (max(map(lebar, B_+([judul] if judul else [])))+1, n*11)); d = ImageDraw.Draw(im)
+    if judul: tulis(d, 0, 0, judul, "#a5322f")
+    for i, b in enumerate(B_): tulis(d, 0, (i+bool(judul))*11, b, warna)
+    return im
+CERITA = ["Hana, lihat! Itu Skytree, tingginya 634 meter!", "Ini Kaminarimon, gerbang menuju kuil Senso-ji.", "Kuil tertua di Tokyo. Ayo kita berdoa!", "Lalu makan dango bersama!"]
 def mode(i, pilih, tekan): return "biasa" if i != pilih else "tekan" if tekan else "pilih"
 TEKS = "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter."
 
@@ -219,6 +247,15 @@ def aset():
     J = [("gerbang", 250, "Gerbang Kaminarimon", TEKS, ["Masuk", "Berdoa"], [], jendela_tinggi)]
     J += [(t[0], t[1], t[2], t[3], [b[0] for b in t[6]], [b[1] for b in t[6]], lambda i, k, t=t: jendela_toko(t, i, k)) for t in TOKO]
     brg = [b[2]() for t in TOKO for b in t[6]]; s = Image.new("RGBA", (34*len(brg), 32)); [s.paste(b, (i*34, 0)) for i, b in enumerate(brg)]; s.save(A/"barang.png", optimize=True)
+    s = Image.new("RGBA", (72, 16)); [s.paste(genggam(i), (i*18, 0)) for i in range(4)]; s.save(A/"genggam.png"); M["held"] = {"file": "genggam.png", "w": 18, "h": 16}
+    jendela_tas().save(A/"tas.png", optimize=True); M["bag"] = {"file": "tas.png", "w": 172, "h": 244, "slots": LACI, "buttons": LACI+[[27, 183, 118, 20], [27, 207, 118, 20]], "names": [k[0] for k in KET], "notes": [k[1] for k in KET]}
+    s = Image.new("RGBA", (120, 34*7)); [s.paste(teks_gambar(k[1], 118, k[0]), (0, i*34)) for i, k in enumerate(KET)]; s.paste(teks_gambar("Belum ada. Coba datangi toko-toko di sekitar gerbang.", 118), (0, 6*34)); s.save(A/"ket.png"); M["notes"] = {"file": "ket.png", "w": 120, "h": 34}
+    L_ = [("Makan", "pilih"), ("Tunjukkan", "pilih"), ("Kosong", "tekan"), ("Tutup", "biasa"), ("Tutup", "pilih")]; s = Image.new("RGBA", (118, 21*5)); d = ImageDraw.Draw(s); [tombol(d, 0, i*21, 118, t, m, 20) for i, (t, m) in enumerate(L_)]; s.save(A/"tombol_tas.png"); M["bagButtons"] = {"file": "tombol_tas.png"}
+    s = Image.new("RGBA", (120, 10)); d = ImageDraw.Draw(s)
+    for i in range(1, 10): R(d, i*12, 0, 12, 10, TINTA); R(d, i*12+1, 1, 10, 8, PERNIS); tulis(d, i*12+2, 1, f"x{i}", "#fff3d6")
+    s.save(A/"jumlah.png"); M["counts"] = {"file": "jumlah.png"}; M["story"] = []
+    for i, t in enumerate(CERITA): im = teks_gambar(t, 126); im.save(A/f"cerita_{i}.png"); M["story"].append({"file": f"cerita_{i}.png", "w": im.width, "h": im.height, "text": t})
+    im = Image.new("RGBA", (120, 15)); papan(ImageDraw.Draw(im), 60, 0, "Asakusa, Tokyo"); im.save(A/"cerita_judul.png"); M["storyTitle"] = {"file": "cerita_judul.png"}
     for r, (n, wx, judul, teks, pil, hasil, f) in enumerate(J):
         F = [f(i % 3, i > 2) for i in range(6)]; w, h = F[0].size; s = Image.new("RGBA", (w, h*6))
         for i, im in enumerate(F): s.paste(im, (0, i*h))

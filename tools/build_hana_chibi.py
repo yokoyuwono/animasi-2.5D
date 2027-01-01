@@ -2,7 +2,7 @@
 import json, math
 from pathlib import Path
 from PIL import Image, ImageDraw
-from build_raka_chibi import load as raka, px, GELAP, BOT, DOA, DOA_T, telapak
+from build_raka_chibi import load as raka, px, GELAP, BOT, DOA, DOA_T, MAKAN, MAKAN_T, BICARA, BICARA_T, telapak
 OUT = Path(__file__).resolve().parent.parent/"assets/characters/hana_chibi"
 def H(h): return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,)
 SRC = {c for f in raka() for _, c in f.getcolors(4096) if c[3]}
@@ -49,6 +49,8 @@ rrssssbssbsssrr
 .ddssssbbssss..
 ...ddsssssd...."""}
 
+MATA["bicara"] = MATA["buka"].replace("dssssssbbsssssd\n.ddssssssssss..", "dsssssskksssssd\n.ddssssrrssss..")
+assert MATA["bicara"] != MATA["buka"]
 class Fig:
     def __init__(s): s.im = Image.new("RGBA", (64, 64))
     def put(s, P, o=O):
@@ -95,6 +97,13 @@ def lengan_doa(b):
     kain = bentuk([(26, 38), (29, 37), (33, 40), (38, 42), (38, 45), (35, 49), (29, 50), (24, 46), (24, 42)], KR,
                   [([(26, 38), (27, 38), (26, 44), (28, 49), (24, 46), (24, 42)], KR2), (["-", (38, 42), (38, 45), (35, 49)], MR), (["-", (33, 44), (29, 43)], KR2)])
     bunga(kain, 29, 46, PIPI); bunga(kain, 29, 40, PIPI); return geser(kain, 0, b)
+def lengan_makan(b, m):
+    """Tangan dekat memegang makanan: di dada (m=0) atau di mulut (m=1)."""
+    y = -6 if m else 0
+    kain = bentuk([(26, 38), (29, 37), (33, 40+y//2), (37, 41+y), (38, 44+y), (35, 49+y//2), (29, 50), (24, 46), (24, 42)], KR,
+                  [([(26, 38), (27, 38), (26, 44), (29, 50), (24, 46), (24, 42)], KR2), (["-", (37, 41+y), (38, 44+y), (35, 49+y//2)], MR), (["-", (33, 45+y//2), (29, 43)], KR2)])
+    bunga(kain, 29, 46, PIPI); bunga(kain, 29, 40, PIPI)
+    return geser(kain, 0, b), {(38+i, 40+y+j+b): (SK2 if j == 2 else SK) for i in range(3) for j in range(3)}
 def tas(F, b, fase, amp):
     """Kantong serut kecil di pinggul depan; ikut berayun."""
     T = bentuk([(42, 48), (45, 48), (46, 50), (46, 53), (41, 53), (41, 50)], UN, [(["-", (41, 49), (41, 53)], UN2), (["-", (41, 53), (46, 53)], UN2), (["-", (46, 50), (46, 51)], UN3)])
@@ -119,9 +128,9 @@ def bot(sisi, dx, up, jalan):
     if sisi == 1 and jalan: P = {q: GELAP.get(c, c) for q, c in P.items()}
     return geser(P, dx, -up)
 
-def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=None, jauh=10, kaki=((3, 0), (-3, 0)), jalan=False, tahap=0):
+def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=None, jauh=10, kaki=((3, 0), (-3, 0)), jalan=False, tahap=0, suap=None):
     F = Fig(); b = bob
-    if tahap == 2: F.put(geser(bentuk([(42, 38), (45, 38), (48, 42), (47, 46), (43, 47)], KR2, [(["-", (43, 47), (47, 46)], MR2), (["-", (45, 39), (47, 43)], KR3)]), 0, b))    # siku jauh
+    if tahap == 2 or suap is not None: F.put(geser(bentuk([(42, 38), (45, 38), (48, 42), (47, 46), (43, 47)], KR2, [(["-", (43, 47), (47, 46)], MR2), (["-", (45, 39), (47, 43)], KR3)]), 0, b))    # siku jauh
     else: t, k = lengan(45 if jauh > 90 else 43, 38+b, jauh, True); F.put(t); F.put(k)
     rb = bentuk([(27, 12), (20, 16), (17, 24), (16, 32), (13, 40), (9, 46), (14, 45), (13, 51), (18, 47), (20, 53), (24, 46), (29, 41), (33, 34)], RM,
                 [([(20, 16), (17, 24), (16, 32), (13, 40), (11, 44), (16, 40), (19, 30), (21, 20)], RT), ([(24, 26), (22, 36), (19, 46), (20, 53), (24, 46), (30, 40), (33, 34)], RG),
@@ -149,6 +158,7 @@ def pose(mata="buka", bob=0, fase=0.0, amp=1, dekat=None, jauh=10, kaki=((3, 0),
     F.put(geser(bentuk([(19, 13), (22, 13), (22, 17), (19, 17)], MR, [(["-", (20, 14), (21, 14)], EM)]), 0, b))
     jp = {(x, y): KR for x in range(47, 50) for y in range(18, 21)}; jp[48, 19] = EM; F.put(geser(jp, 0, b), O2)       # jepit bunga
     if tahap == 2: F.put(lengan_doa(b)); telapak(F.im, 38, 37+b); return F.im
+    if suap is not None: k, t = lengan_makan(b, suap); F.put(k); F.put(t); return F.im
     t, k = lengan_tali(b) if dekat is None else lengan(28, 38+b, dekat); F.put(k); F.put(t); return F.im
 
 def kilau(im, t):
@@ -169,11 +179,14 @@ def build():
         im = pose("senang" if 1 <= i <= 14 else "kedip", (0, 1, 1, 0)[i % 4], i/8, 1.2, None, (40, 90)[i % 15 == 1] if not 2 <= i <= 13 else (98, 116)[i//2 % 2])
         senang.append(kilau(im, i) if 2 <= i <= 13 else im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (senang, [4]*16, False),
-             "doa": ([pose("kedip" if m else "buka", b, i/8, 1, None, (10, 24)[t == 1], tahap=t) for i, (b, m, t) in enumerate(DOA)], DOA_T, False)}
-    OUT.mkdir(parents=True, exist_ok=True); sheet = Image.new("RGBA", (64*16, 64*4)); meta = {}
+             "doa": ([pose("kedip" if m else "buka", b, i/8, 1, None, (10, 24)[t == 1], tahap=t) for i, (b, m, t) in enumerate(DOA)], DOA_T, False),
+             "makan": ([pose("senang" if p else "buka", b, i/8, 1, suap=m) for i, (b, p, m) in enumerate(MAKAN)], MAKAN_T, False),
+             "bicara": ([pose("bicara" if m else "buka", b, i/8, 1, None, (10, 88, 112)[j]) for i, (b, m, j) in enumerate(BICARA)], BICARA_T, True)}
+    OUT.mkdir(parents=True, exist_ok=True); sheet = Image.new("RGBA", (64*16, 64*6)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
         for i, f in enumerate(F): sheet.paste(f, (i*64, r*64))
         meta[n] = {"row": r, "ticks": t, "loop": loop}
+    meta["makan"]["hand"] = [[39, 35+b] if m else [39, 41+b] for b, _, m in MAKAN]
     sheet.save(OUT/"hana_chibi_sheet.png")
     (OUT/"hana_chibi.json").write_text(json.dumps({"spec": "px64/1.0", "character": "hana_chibi", "frame": {"w": 64, "h": 64}, "tick_ms": 41.6667,
         "pivot": {"x": 34, "y": 64}, "mirror": {"w": "e"}, "walk_px_per_s": 36, "clips": meta}, indent=1)+"\n")

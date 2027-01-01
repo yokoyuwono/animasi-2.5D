@@ -63,7 +63,7 @@ SK3 = (222, 155, 97, 255)                  # kulit lengan jauh, sedikit lebih re
 # Hadap kanan: lengan dekat = tangan kanan (sisi tas), lengan jauh = tangan kiri (sisi pedang).
 NEAR = {2: ((1, 3), (6, 3)), 1: ((0, 3), (3, 5)), -1: ((-1, 3), (-2, 6)), -2: ((-2, 3), (-4, 6))}   # siku, tangan
 FAR = {2: ((2, 3), (7, 2)), 1: ((1, 3), (4, 4)), -1: ((-1, 3), (-3, 5)), -2: ((-2, 3), (-5, 4))}
-def arm(im, sx, sy, pts, skin):
+def arm(im, sx, sy, pts, skin, penuh=False):
     (ex, ey), (hx, hy) = pts; P = {}
     path = [(ex*k/3, ey*k/3) for k in range(4)]+[(ex+(hx-ex)*k/4, ey+(hy-ey)*k/4) for k in range(1, 5)]
     for k, (x, y) in enumerate(path):
@@ -72,7 +72,7 @@ def arm(im, sx, sy, pts, skin):
             for dy in (0, 1) if k < 6 else (-1, 0, 1): P[sx+round(x)+dx, sy+round(y)+dy] = lo if dx < 0 and k < 6 else hi
     for x, y in P:
         for q in ((x-1, y), (x+1, y), (x, y+1), (x, y-1)):
-            if q not in P and q[1] >= sy: im.putpixel(q, O)
+            if q not in P and (penuh or q[1] >= sy): im.putpixel(q, O)
     for q, c in P.items(): im.putpixel(q, c)
 
 def sleeve(im, d):
@@ -102,6 +102,25 @@ def doa(buka, kedip, b, pejam, tahap, fase):
     arm(im, 25, 43+b, ((2, 4), (7, 3)) if tahap == 1 else ((4, 4), (11, 2)), SK)
     if tahap == 2: telapak(im, 38, 37+b)
     return im
+# Makan: (badan turun, mata terpejam, tangan 0 di dada / 1 di mulut). Makanannya digambar terpisah di titik "hand".
+MAKAN = [(0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 1), (1, 1, 0), (0, 1, 0), (1, 1, 0), (0, 0, 1), (0, 1, 1), (1, 1, 0), (0, 1, 0), (0, 0, 0)]
+MAKAN_T = [5, 5, 5, 8, 5, 5, 5, 5, 8, 5, 5, 9]
+# Bicara: (badan turun, mulut terbuka, lengan jauh 0 turun / 1 terangkat / 2 menunjuk ke atas)
+BICARA = [(0, 1, 1), (0, 0, 2), (1, 1, 2), (1, 0, 2), (0, 1, 2), (0, 0, 2), (1, 1, 1), (1, 0, 1)]
+BICARA_T = [3, 3, 4, 3, 3, 4, 3, 3]
+TUNJUK = {1: ((4, 1), (9, -3)), 2: ((4, 0), (9, -7))}
+def makan(buka, kedip, b, pejam, m, fase):
+    im = pose(no_arms(kedip if pejam else buka), b, fase, 1); u = Image.new("RGBA", (64, 64)); arm(u, 43, 43+b, ((3, 3), (1, 4)), SK3); u.alpha_composite(im)
+    arm(u, 25, 43+b, ((6, 3), (13, -5)) if m else ((4, 4), (12, 1)), SK, bool(m)); return u
+def bicara(buka, b, mulut, j, fase):
+    src = buka.copy()
+    if mulut:
+        for x in (38, 39): src.putpixel((x, 31), BR2); src.putpixel((x, 32), (220, 99, 69, 255))
+    body = pose(no_arms(src) if j else src, b, fase, 1); im = Image.new("RGBA", (64, 64))
+    if j: arm(im, 44, 42+b, TUNJUK[j], SK3, True)                                                        # lengan jauh di belakang badan
+    im.alpha_composite(body)
+    if j: arm(im, 25, 43+b, ((-1, 3), (1, 6)), SK)
+    return im
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
@@ -114,12 +133,15 @@ def build():
         im = Image.new("RGBA", (64, 64)); arm(im, 43, 43+bob, FAR[-k], SK3)      # di belakang badan
         im.alpha_composite(body); arm(im, 25+d, 43+bob, NEAR[k], SK); walk.append(im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False),
-             "doa": ([doa(buka, kedip, *q, i/8) for i, q in enumerate(DOA)], DOA_T, False)}
-    sheet = Image.new("RGBA", (64*32, 64*4)); meta = {}
+             "doa": ([doa(buka, kedip, *q, i/8) for i, q in enumerate(DOA)], DOA_T, False),
+             "makan": ([makan(buka, kedip, *q, i/8) for i, q in enumerate(MAKAN)], MAKAN_T, False),
+             "bicara": ([bicara(buka, *q, i/8) for i, q in enumerate(BICARA)], BICARA_T, True)}
+    sheet = Image.new("RGBA", (64*32, 64*6)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
         for i, f in enumerate(F):
             assert f.getbbox()[3] == 64, (n, i, f.getbbox()); sheet.paste(f, (i*64, r*64))
         meta[n] = {"row": r, "ticks": t, "loop": loop}
+    meta["makan"]["hand"] = [[38, 38+b] if m else [37, 44+b] for b, _, m in MAKAN]
     sheet.save(OUT/"raka_chibi_sheet.png")
     (OUT/"raka_chibi.json").write_text(json.dumps({"spec": "px64/1.0", "character": "raka_chibi", "frame": {"w": 64, "h": 64}, "tick_ms": 41.6667,
         "pivot": {"x": 34, "y": 64}, "mirror": {"w": "e"}, "walk_px_per_s": 36, "clips": meta}, indent=1)+"\n")

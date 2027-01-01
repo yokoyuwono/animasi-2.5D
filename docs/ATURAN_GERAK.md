@@ -55,6 +55,10 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Telapak tegak di depan dada. Telapak jauh hanya terlihat 1 px di balik telapak dekat; lengan jauhnya tetap di balik badan.
 - Menunduk = kepala dan badan turun bersama paling banyak 2 px. Kaki tidak bergerak.
 
+### Klip `makan` dan `bicara`
+- `makan` (12 frame): tangan dekat bergantian di dada dan di mulut. Makanan tidak digambar di lembar karakter; posisinya mengikuti titik `hand` di JSON.
+- `bicara` (8 frame, berulang): mulut terbuka 2x2 px, lengan jauh menunjuk ke atas dari balik badan. Selain mulut, wajah tidak berubah.
+
 ## 7. Khusus Hana
 - Pivot, tempo jalan, langkah kaki, arah bot dan palet sama dengan Raka. Sisi dekat = lengan kimono di sisi rambut panjang.
 - Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas,
