@@ -1,0 +1,48 @@
+# Aturan gerak Raka chibi
+
+Acuan: klip `walk` di `assets/characters/raka_chibi/`. Berlaku untuk semua klip baru karakter ini.
+Periksa dengan `python3 tools/cek_aturan.py` sebelum commit.
+
+## 1. Sisi dekat dan jauh
+Arah dasar: hadap kanan. Sebut bagian tubuh dengan **dekat** atau **jauh**, bukan kiri atau kanan layar.
+- Dekat: tangan kanan dan kaki kanan Raka, sisi tas.
+- Jauh: tangan kiri dan kaki kiri Raka, sisi pedang.
+- Hadap kiri = cerminan. Dekat dan jauh tidak berubah; tas dan pedang boleh bertukar sisi.
+
+## 2. Urutan lapisan, belakang ke depan
+1. Lengan jauh
+2. Kaki jauh
+3. Kaki dekat
+4. Badan, mantel, tas, pedang, syal, kepala
+5. Lengan dekat
+
+Lengan jauh tidak pernah digambar di atas badan. Saat mundur ia tertutup badan; saat maju ia muncul di depan dada.
+
+## 3. Lengan dan kaki
+- Lengan berlawanan dengan kaki di sisi yang sama; lengan dekat berlawanan dengan lengan jauh.
+- Lengan maju: siku menekuk, tangan naik. Lengan mundur: hampir lurus, tangan turun.
+- Kulit lengan dekat `#f8a15a`, lengan jauh `#de9b61`.
+- Lengan baju dekat bergeser paling banyak 1 px searah ayunan.
+
+## 4. Siklus jalan: 6 frame x 2 tick, 36 px/detik
+| Frame | Lengan dekat | Lengan jauh | Kaki di depan | Badan |
+|---|---|---|---|---|
+| 1 | belakang penuh (-2) | depan penuh (+2) | dekat | turun 1 px |
+| 2 | belakang (-1) | depan (+1) | berpapasan | normal |
+| 3 | depan (+1) | tertutup (-1) | jauh mulai maju | normal |
+| 4 | depan penuh (+2) | tertutup (-2) | jauh | turun 1 px |
+| 5 | depan (+1) | tertutup (-1) | berpapasan | normal |
+| 6 | belakang (-1) | depan (+1) | dekat mulai maju | normal |
+
+Tiap kaki menapak 3 frame (mundur 3 px per frame), lalu mengayun 3 frame (terangkat 1, 2, 1 px).
+
+## 5. Yang tidak boleh berubah
+- Frame 64x64, pivot (34, 64), telapak terbawah di baris terakhir pada setiap frame.
+- Kepala dan rambut memakai piksel asli; hanya boleh naik turun bersama badan. Rumbai dan syal boleh berayun.
+- Tidak ada piksel semi-transparan.
+- Warna hanya dari `sumber/E01-Senang.gif`.
+- Klip `senang` sama persis dengan sumbernya.
+
+## 6. Klip baru
+Gerakan yang melewati batas 64x64 (lompat, pukul ke atas) memakai kanvas lebih besar dengan ukuran karakter tetap.
+Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan hanya wajib untuk jalan dan lari.

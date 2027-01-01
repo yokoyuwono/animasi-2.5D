@@ -40,7 +40,7 @@ def pose(src, bob, phase, amp, legs=((0, 0), (0, 0))):
         if 0 <= x < 64 and 0 <= y < 64: im.putpixel((x, y), c)
     return im
 
-O, TEAL, SK, SK2, BR, BR2 = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,) for h in ("32082a", "276e7a", "f9a159", "b76b50", "8b4530", "632f2a")]
+O, TEAL, SK, SK2, BR, BR2 = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,) for h in ("33082a", "296c7a", "f8a15a", "b56a50", "8c4532", "642f2b")]
 def no_arms(src):
     """Lepas kedua lengan bawah; bekasnya ditutup mantel dan garis tepi."""
     im = src.copy()
@@ -53,7 +53,7 @@ def no_arms(src):
     for q in ((43, 43), (44, 43), (43, 44)): im.putpixel(q, TEAL)
     return im
 
-SK3 = (222, 154, 95, 255)                  # kulit lengan jauh, sedikit lebih redup
+SK3 = (222, 155, 97, 255)                  # kulit lengan jauh, sedikit lebih redup
 # Hadap kanan: lengan dekat = tangan kanan (sisi tas), lengan jauh = tangan kiri (sisi pedang).
 NEAR = {2: ((1, 3), (6, 3)), 1: ((0, 3), (3, 5)), -1: ((-1, 3), (-2, 6)), -2: ((-2, 3), (-4, 6))}   # siku, tangan
 FAR = {2: ((2, 3), (7, 2)), 1: ((1, 3), (4, 4)), -1: ((-1, 3), (-3, 5)), -2: ((-2, 3), (-5, 4))}
