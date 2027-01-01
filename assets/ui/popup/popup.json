@@ -1,10 +1,4 @@
 {
- "text": "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter.",
- "options": [
-  "Masuk",
-  "Berdoa",
-  "Nanti saja"
- ],
  "lanterns": [
   [
    5,
@@ -17,7 +11,135 @@
  ],
  "windows": [
   {
-   "file": "tinggi.png",
+   "id": "gerbang",
+   "x": 250,
+   "title": "Gerbang Kaminarimon",
+   "text": "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter.",
+   "options": [
+    "Masuk",
+    "Berdoa",
+    "Nanti saja"
+   ],
+   "results": [],
+   "item": -2,
+   "file": "gerbang.png",
+   "w": 172,
+   "h": 244,
+   "buttons": [
+    [
+     27,
+     183,
+     57,
+     20
+    ],
+    [
+     88,
+     183,
+     57,
+     20
+    ],
+    [
+     27,
+     207,
+     118,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "ramen",
+   "x": 463,
+   "title": "Kedai Ramen",
+   "text": "Kuahnya direbus pelan sejak pagi. Silakan duduk, mau ramen yang mana?",
+   "options": [
+    "Shoyu",
+    "Miso",
+    "Nanti saja"
+   ],
+   "results": [
+    "menikmati ramen shoyu",
+    "menikmati ramen miso"
+   ],
+   "item": 0,
+   "file": "ramen.png",
+   "w": 172,
+   "h": 244,
+   "buttons": [
+    [
+     27,
+     183,
+     57,
+     20
+    ],
+    [
+     88,
+     183,
+     57,
+     20
+    ],
+    [
+     27,
+     207,
+     118,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "dango",
+   "x": 625,
+   "title": "Warung Dango",
+   "text": "Kue beras kenyal, tiga butir satu tusuk. Baru saja matang, lho!",
+   "options": [
+    "Mitarashi",
+    "Hanami",
+    "Nanti saja"
+   ],
+   "results": [
+    "menikmati dango mitarashi",
+    "menikmati dango hanami"
+   ],
+   "item": 2,
+   "file": "dango.png",
+   "w": 172,
+   "h": 244,
+   "buttons": [
+    [
+     27,
+     183,
+     57,
+     20
+    ],
+    [
+     88,
+     183,
+     57,
+     20
+    ],
+    [
+     27,
+     207,
+     118,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "oleh_oleh",
+   "x": 41,
+   "title": "Oleh-oleh Asakusa",
+   "text": "Bawa pulang kenangan dari Asakusa. Daruma dipercaya membawa keberuntungan.",
+   "options": [
+    "Kipas",
+    "Daruma",
+    "Nanti saja"
+   ],
+   "results": [
+    "membawa pulang kipas",
+    "membawa pulang daruma"
+   ],
+   "item": 4,
+   "file": "oleh_oleh.png",
    "w": 172,
    "h": 244,
    "buttons": [
@@ -61,5 +183,10 @@
   "Keluar_sentuh": {
    "file": "ajakan_keluar_sentuh.png"
   }
+ },
+ "items": {
+  "file": "barang.png",
+  "w": 34,
+  "h": 32
  }
 }
