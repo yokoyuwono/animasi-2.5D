@@ -25,11 +25,30 @@ aside{align-self:center;width:210px}aside p{margin:0 0 10px}aside b{color:#f0b64
 <script>{
 const CH=/*CHARS*/,B=/*LATAR*/,U=/*POPUP*/,c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
 const T=B.tile.w,hold={};let W=180,H=320,yo=0,x=0,dir=1,who=0,M=CH[0].meta,clip='idle',fr=0,tk=0,last=0,slow=1,cam=0;
-const size=()=>{const r=c.clientWidth/c.clientHeight;if(r>=9/16){H=320;W=Math.round(H*r)}else{W=180;H=Math.round(W/r)}yo=H-320;c.width=W;c.height=H};new ResizeObserver(size).observe(c);size();
+const cv=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k},F=cv(1,1),N=cv(1,1),Lm=cv(1,1),S=cv(64,64),Q=cv(64,64),f=F.getContext('2d'),n2=N.getContext('2d'),lm=Lm.getContext('2d'),sg=S.getContext('2d'),q2=Q.getContext('2d');let amb;
+const size=()=>{const r=c.clientWidth/c.clientHeight;if(r>=9/16){H=320;W=Math.round(H*r)}else{W=180;H=Math.round(W/r)}yo=H-320;for(const k of[c,F,N,Lm]){k.width=W;k.height=H}amb=lm.createLinearGradient(0,0,0,H);for(const[a,b]of[[0,'#e9ddf0'],[(200+yo)/H,'#cdb6d2'],[(238+yo)/H,'#c4adcb'],[1,'#8c7cb0']])amb.addColorStop(a,b)};new ResizeObserver(size).observe(c);size();
 const set=n=>{if(clip!==n){clip=n;fr=tk=0}},R=(a,b,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(a),Math.round(b),w,h)},rnd=n=>{const s=Math.sin(n*91.7)*4375.5;return s-Math.floor(s)};
 let now=0;const mod=(a,n)=>((a%n)+n)%n;
-function layer(l,o){for(let a=-mod(Math.round(o*l.speed),T);a<W;a+=T)g.drawImage(l.img,a,l.front?0:yo)}
-function vending(o){const on=Math.floor(now/90)%47;if(on>2)return;for(const q of[349,369]){const a=mod(q-o,T);R(a,190+yo,13,19,on===1?'#fff3d6':'#c9a9a6')}}
+function layer(l,o,t=g){for(let a=-mod(Math.round(o*l.speed),T);a<W;a+=T)t.drawImage(l.img,a,l.front?0:yo)}
+// cahaya: pendar berundak dengan dither supaya tetap terasa piksel
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],GL={},KOL={hangat:[255,176,92],merah:[255,128,84],dingin:[150,214,255],lantai:[255,138,58],lantai_dingin:[140,200,240],surya:[255,190,140]};
+function glow(rx,ry,k){const id=rx+','+ry+k,n=rx>70?40:10;if(GL[id])return GL[id];const e=cv(rx*2,ry*2),t=e.getContext('2d'),d=t.createImageData(rx*2,ry*2);for(let y=0;y<ry*2;y++)for(let a=0;a<rx*2;a++){const v=Math.max(0,1-Math.hypot((a+.5-rx)/rx,(y+.5-ry)/ry))**1.5,i=(y*rx*2+a)*4;d.data.set([...KOL[k],255*Math.min(1,Math.floor(v*n+(BY[(y%4)*4+a%4]+.5)/16)/n)],i)}t.putImageData(d,0,0);return GL[id]=e}
+const flick=i=>still?1:.93+.05*Math.sin(now/170+i*2.1)*Math.sin(now/610+i)+.02*Math.sin(now/47+i*5),angin=(a,i)=>still?0:Math.sin(now/900-a*.03)*1.25+Math.sin(now/370+i*1.7)*.75;
+const near1=(a,o,r)=>mod(a-o+r,T)-r,lantai=k=>k.startsWith('lantai');
+function lights(t,o,k,s){B.lights[scene].forEach((l,i)=>{const r=Math.round(l[2]*k),a=near1(l[0],o,r);if(a-r>=W)return;const ld=lantai(l[3]),ry=ld?Math.round(r*.42):r;t.globalAlpha=Math.min(1,l[4]*flick(i)*s*(ld&&s<1?1.15:1));t.drawImage(glow(r,ry,l[3]),a-r,l[1]+yo-ry)});t.globalAlpha=1}
+function props(t,o){const P=B.props;B.objects[scene].forEach((p,i)=>{const a=near1(p[1],o,20);if(a>=W+12)return;const k=Math.max(-2,Math.min(2,Math.round(angin(p[1],i)*(p[0].startsWith('noren')?.8:1))));t.drawImage(P.img,(k+2)*P.w,P.kinds.indexOf(p[0])*P.h,P.w,P.h,a-10,p[2]+yo,P.w,P.h)})}
+// bayangan panjang: matahari ada di belakang bangunan, jadi bayangannya jatuh ke arah pemain
+const BAY={};
+function shade(l){const k=cv(T,80),t=k.getContext('2d');for(let j=0;j<80;j++){const s=229-Math.floor(j/.42);t.globalAlpha=.34*(1-j/95);t.drawImage(l.img,0,s,T,1,0,j,T,1)}t.globalAlpha=1;t.globalCompositeOperation='source-in';t.fillStyle='#3a2560';t.fillRect(0,0,T,80);BAY[l.scene]=k}
+function hero(cx,y,o){sg.globalCompositeOperation='source-over';sg.clearRect(0,0,64,64);sg.save();sg.translate(dir>0?0:64,0);sg.scale(dir,1);sg.drawImage(CH[who].img,fr*64,M.clips[clip].row*64,64,64,0,0,64,64);sg.restore();
+ const L=cx-(dir>0?34:30);let kn=0,kr=0;for(const l of B.lights[scene]){if(lantai(l[3])||l[1]<160)continue;const d=near1(l[0],o,90)-cx,v=Math.max(0,1-Math.abs(d)/(l[2]*1.6))*l[4];if(d<0)kr=Math.max(kr,v);else kn=Math.max(kn,v)}
+ q2.globalCompositeOperation='source-over';q2.clearRect(0,0,64,64);q2.drawImage(S,0,0);q2.globalCompositeOperation='source-in';q2.fillStyle='#33205a';q2.fillRect(0,0,64,64);
+ for(let j=0;j<28;j++){f.globalAlpha=.42*(1-j/32);f.drawImage(Q,0,63-Math.floor(j/.45),64,1,L+Math.round(j*(.25+(kr-kn)*.5)),y-1+j,64,1)}f.globalAlpha=1;
+ f.fillStyle='#5f4a72';f.fillRect(cx-14,y-2,28,4);f.fillRect(cx-11,y-3,22,6);return{L,kn,kr}}
+// karakter dikalikan cahaya sendiri dan digambar setelah pendar, supaya warnanya tidak pudar
+function lit(h,y){q2.globalCompositeOperation='source-over';q2.clearRect(0,0,64,64);q2.drawImage(S,0,0);q2.globalCompositeOperation='multiply';q2.drawImage(Lm,h.L,y-64,64,64,0,0,64,64);q2.globalCompositeOperation='destination-in';q2.drawImage(S,0,0);g.drawImage(S,h.L,y-64);g.globalAlpha=.65;g.drawImage(Q,h.L,y-64);g.globalAlpha=1}
+function rim(h,y,s,col,al){q2.globalCompositeOperation='source-over';q2.clearRect(0,0,64,64);q2.drawImage(S,0,0);q2.globalCompositeOperation='destination-out';q2.drawImage(S,s*2,1);q2.globalCompositeOperation='source-in';q2.fillStyle=col;q2.fillRect(0,0,64,64);g.globalAlpha=al;g.drawImage(Q,h.L,y-64);g.globalAlpha=1}
+function vending(o){const on=Math.floor(now/90)%47;if(on>2)return;f.fillStyle=on===1?'#fff3d6':'#c9a9a6';for(const q of[349,369])f.fillRect(mod(q-o,T),190+yo,13,19)}
 // kelopak: posisi dihitung dari waktu, ikut bergeser bersama kamera
 function petals(o,n,sp,size,col){const P=W+20;for(let k=0;k<n;k++){const t=now/1e3*(still?0:1)+k*7.3,y=mod(rnd(k)*H+t*(9+rnd(k+.3)*8),H+6)-4,a=mod(rnd(k+.6)*P-t*(7+rnd(k+.9)*7)+Math.sin(t*1.7+k)*5-o*sp,P)-10;R(a,y,size,Math.sin(t*3+k)>0?size:1,col)}}
 // adegan dan titik interaksi
@@ -37,27 +56,33 @@ const SP={jalan:[{x:250,t:'Lihat',f:()=>open()}],kuil:[{x:94,t:'Keluar',f:()=>go
 let scene='jalan',pop=null,fade=null,bless=-1e9,near=null,touch=matchMedia('(pointer:coarse)').matches;
 const say=t=>$('info').textContent=t,stop=()=>hold.kiri=hold.kanan=0;
 const wrap=d=>mod(d+T/2,T)-T/2;
-function spot(){$('main').classList.toggle('buka',!!(pop||fade));near=pop||fade||clip==='senang'?null:SP[scene].find(s=>Math.abs(wrap(x-s.x))<46)||null;const b=$('lihat'),t=near?near.t:'Lihat';if(b.disabled===!!near)b.disabled=!near;if(b.textContent!==t)b.textContent=t}
+function spot(){$('main').classList.toggle('buka',!!(pop||fade));near=pop||fade||clip==='senang'||clip==='doa'?null:SP[scene].find(s=>Math.abs(wrap(x-s.x))<46)||null;const b=$('lihat'),t=near?near.t:'Lihat';if(b.disabled===!!near)b.disabled=!near;if(b.textContent!==t)b.textContent=t}
 function open(){stop();set('idle');pop={sel:0,t:0,press:0,out:0};document.activeElement?.blur();say('Gerbang Kaminarimon. '+U.text+' Pilihan: '+U.options.join(', ')+'. Terpilih: '+U.options[0])}
 function pick(i){if(!pop||pop.press||pop.out)return;if(pop.sel!==i){pop.sel=i;say(U.options[i])}}
 function choose(i){if(!pop||pop.press||pop.out)return;pop.sel=i;pop.press=.14}
 function shut(f){if(pop&&!pop.out){pop.out=still?.001:.16;pop.then=f}}
 function go(s,to){stop();set('idle');fade={t:0,s,to}}
-function pray(){stop();clip='';set('senang');bless=now;say((who?'Hana':'Raka')+' berdoa. Kelopak sakura bertebaran.')}
+function pray(){stop();clip='';set('doa');bless=now+900;say((who?'Hana':'Raka')+' berdoa. Kelopak sakura bertebaran.')}
 const ACT=[()=>shut(()=>go('kuil',190)),()=>shut(pray),()=>shut()];
 const win=()=>U.windows[0];
 function tick(dt){if(pop){pop.t+=dt;if(pop.press&&(pop.press-=dt)<=0){pop.press=0;ACT[pop.sel]()}else if(pop.out&&(pop.out-=dt)<=0){const f=pop.then;pop=null;f&&f()}}
  if(fade){fade.t+=dt;if(fade.s&&fade.t>.35){scene=fade.s;fade.s=0;x=fade.to;cam=x-W/2;say(scene==='kuil'?'Halaman kuil Senso-ji.':'Jalan Asakusa.')}if(fade.t>.75)fade=null}}
 function drawPop(){const w=win(),p=Math.round((W-w.w)/2),wy=Math.round((H-w.h)/2),k=still?1:pop.out?pop.out/.16:Math.min(1,pop.t/.2),e=1-(1-k)**3,h=Math.max(2,Math.round(w.h*e/2)*2),st=pop.sel+(pop.press?3:0);
- g.fillStyle=`rgba(43,20,60,${(.58*e).toFixed(2)})`;g.fillRect(0,0,W,H);const top=Math.round((w.h-h)/2);g.drawImage(w.img,0,st*w.h+top,w.w,h,p,wy+top,w.w,h)}
+ g.fillStyle=`rgba(43,20,60,${(.58*e).toFixed(2)})`;g.fillRect(0,0,W,H);const top=Math.round((w.h-h)/2);g.drawImage(w.img,0,st*w.h+top,w.w,h,p,wy+top,w.w,h);
+ g.save();g.beginPath();g.rect(0,wy+top,W,h);g.clip();const P=B.props;U.lanterns.forEach((l,i)=>{const a=p+l[0],b=wy+l[1];g.drawImage(P.img,(Math.round(Math.max(-1,Math.min(1,angin(i*40,i))))+2)*P.w,P.kinds.indexOf('jendela')*P.h,P.w,P.h,a-10,b,P.w,P.h);g.globalCompositeOperation='screen';g.globalAlpha=.55*flick(i)*e;g.drawImage(glow(26,26,'hangat'),a-26,b-15);g.globalAlpha=1;g.globalCompositeOperation='source-over'});g.restore()}
 const bubble=()=>{const i=U.prompts[near.t+(touch?'_sentuh':'')].img,cx=Math.round(x)-Math.round(cam);return{i,x:Math.round(cx-i.width/2),y:152+yo+(still?0:Math.round(Math.sin(now/260)))}};
 function smoke(o){for(let k=0;k<9;k++){const u=mod(now/2600+k/9,1),a=mod(Math.round(580-o+Math.sin(u*5+k*2)*(2+u*7)),T);g.globalAlpha=.6*(1-u);R(a,192+yo-u*46,1+Math.round(u*3),1+Math.round(u*3),'#e9dbe6')}g.globalAlpha=1}
 function draw(){const o=Math.round(cam),y=B.ground_y+yo,cx=Math.round(x)-o;
 
- if(yo)R(0,0,W,yo,'#3a3168');for(const l of B.layers)if(!l.front&&(!l.scene||l.scene===scene))layer(l,o);if(scene==="jalan")vending(o);else smoke(o);petals(o,22,.7,1,'#f5c4c6');
- R(cx-14,y-2,28,4,'#6d587c');R(cx-11,y-3,22,6,'#6d587c');
- g.save();g.translate(cx,0);g.scale(dir,1);g.drawImage(CH[who].img,fr*64,M.clips[clip].row*64,64,64,-M.pivot.x,y-64,64,64);g.restore();
- petals(o,8,1.1,2,'#f3b3c0');const bl=(now-bless)/3200;if(bl<1&&!still){petals(o,Math.round(70*Math.min(1,bl*4,(1-bl)*3)),1,2,'#f9c9d2')}for(const l of B.layers)if(l.front)layer(l,o);
+ if(yo)R(0,0,W,yo,'#3a3168');for(const l of B.layers)if(l.speed<1)layer(l,o);
+ const sun=(a,r)=>{g.globalCompositeOperation='screen';g.globalAlpha=a;g.drawImage(glow(r,r,'surya'),81-r,167+yo-r);g.globalAlpha=1;g.globalCompositeOperation='source-over'};sun(.5,100);
+ // dunia dekat: gambar, lalu kalikan dengan peta cahaya
+ f.globalCompositeOperation='source-over';f.clearRect(0,0,W,H);for(const l of B.layers)if(l.scene===scene)layer(l,o,f);if(scene==='jalan')vending(o);for(let a=-mod(o,T);a<W;a+=T)f.drawImage(BAY[scene],a,232+yo);props(f,o);const h=hero(cx,y,o);
+ n2.clearRect(0,0,W,H);n2.drawImage(F,0,0);lm.globalCompositeOperation='source-over';lm.fillStyle=amb;lm.fillRect(0,0,W,H);lm.globalCompositeOperation='lighter';lm.globalAlpha=.3;lm.drawImage(glow(90,44,'surya'),81-90,246+yo-44);lights(lm,o,1,1);
+ f.globalCompositeOperation='multiply';f.drawImage(Lm,0,0);f.globalCompositeOperation='destination-in';f.drawImage(N,0,0);g.drawImage(F,0,0);
+ g.globalCompositeOperation='screen';lights(g,o,.9,.42);g.globalCompositeOperation='source-over';lit(h,y);g.globalCompositeOperation='screen';rim(h,y,1,'#ffb583',.34+.3*h.kr);if(h.kn>.05)rim(h,y,-1,'#ff9a5c',.55*h.kn);g.globalCompositeOperation='source-over';sun(.13,130);
+ if(scene==='kuil')smoke(o);petals(o,22,.7,1,'#f5c4c6');
+ petals(o,8,1.1,2,'#f3b3c0');const bl=(now-bless)/3200;if(bl>0&&bl<1&&!still){petals(o,Math.round(70*Math.min(1,bl*4,(1-bl)*3)),1,2,'#f9c9d2')}for(const l of B.layers)if(l.front)layer(l,o);
  if(near){const b=bubble();g.drawImage(b.i,b.x,b.y)}if(pop)drawPop();if(fade){const a=fade.t<.35?fade.t/.35:1-(fade.t-.35)/.4;g.fillStyle=`rgba(43,20,60,${Math.max(0,Math.min(1,Math.ceil(a*6)/6))})`;g.fillRect(0,0,W,H)}}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function loop(t){const dt=Math.min(.1,(t-last)/1e3)*slow;last=now=t;tick(Math.min(.1,dt/slow));const v=pop||fade?0:(hold.kanan?1:0)-(hold.kiri?1:0);
@@ -84,5 +109,5 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;touch=fa
 addEventListener('keyup',e=>{if(K[e.key])hold[K[e.key]]=0});addEventListener('blur',()=>hold.kiri=hold.kanan=0);
 $('ganti').addEventListener('click',swap);$('senang').addEventListener('click',happy);$('lambat').addEventListener('click',e=>{slow=slow===1?.25:1;e.currentTarget.setAttribute('aria-pressed',slow<1)});
 const load=(i,u)=>new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});
-Promise.all([...CH.map(k=>load(k.img=new Image(),k.src)),...[...B.layers,...U.windows,...Object.values(U.prompts)].map(l=>load(l.img=new Image(),l.src))]).then(()=>{x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
+Promise.all([load(B.props.img=new Image(),B.props.src),...CH.map(k=>load(k.img=new Image(),k.src)),...[...B.layers,...U.windows,...Object.values(U.prompts)].map(l=>load(l.img=new Image(),l.src))]).then(()=>{B.layers.filter(l=>l.scene).forEach(shade);x=125;cam=x-W/2;requestAnimationFrame(t=>{last=t;loop(t)})});
 }</script></body></html>

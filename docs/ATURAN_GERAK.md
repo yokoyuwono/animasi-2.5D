@@ -50,6 +50,11 @@ jadi bot dekat harus dibalik; kalau tidak, langkahnya terbaca mundur. Bot jauh s
 Gerakan yang melewati batas 64x64 (lompat, pukul ke atas) memakai kanvas lebih besar dengan ukuran karakter tetap.
 Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan hanya wajib untuk jalan dan lari.
 
+### Klip `doa` (12 frame)
+- Urutan: tangan naik, menangkup, mata terpejam, menunduk 2 px dan ditahan, lalu kembali. Tanpa tepuk tangan, karena Senso-ji kuil Buddha.
+- Telapak tegak di depan dada. Telapak jauh hanya terlihat 1 px di balik telapak dekat; lengan jauhnya tetap di balik badan.
+- Menunduk = kepala dan badan turun bersama paling banyak 2 px. Kaki tidak bergerak.
+
 ## 7. Khusus Hana
 - Pivot, tempo jalan, langkah kaki, arah bot dan palet sama dengan Raka. Sisi dekat = lengan kimono di sisi rambut panjang.
 - Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas,

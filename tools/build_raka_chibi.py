@@ -84,6 +84,24 @@ def sleeve(im, d):
         im.putpixel((23, y) if d > 0 else (29, y), (0, 0, 0, 0) if d > 0 else TEAL)
     return im
 
+# Berdoa: (badan turun, mata terpejam, tahap tangan 0 turun / 1 terangkat / 2 menangkup), tick
+DOA = [(0, 0, 0), (0, 0, 1), (0, 0, 2), (0, 1, 2), (1, 1, 2), (2, 1, 2), (2, 1, 2), (1, 1, 2), (0, 1, 2), (0, 0, 2), (0, 0, 1), (0, 0, 0)]
+DOA_T = [3, 3, 5, 6, 4, 18, 18, 4, 8, 6, 3, 3]
+def telapak(im, x, y):
+    """Dua telapak menangkup tegak; telapak jauh terlihat tipis di balik telapak dekat."""
+    P = {(x+i, y+j): c for j, r in enumerate((".nf", ".nf", "nnf", "nnf", "nnf", "nnf", "gnf", "gn.")) for i, k in enumerate(r) if k != "." for c in ({"n": SK, "f": SK3, "g": SK2}[k],)}
+    for a, b in P:
+        for q in ((a-1, b), (a+1, b), (a, b-1), (a, b+1)):
+            if q not in P: im.putpixel(q, O)
+    for q, c in P.items(): im.putpixel(q, c)
+def doa(buka, kedip, b, pejam, tahap, fase):
+    src = kedip if pejam else buka
+    if not tahap: return pose(src, b, fase, 1)
+    im = Image.new("RGBA", (64, 64)); arm(im, 43, 43+b, ((3, 3), (1, 4)), SK3)       # siku jauh di balik badan
+    im.alpha_composite(pose(no_arms(src), b, fase, 1))
+    arm(im, 25, 43+b, ((2, 4), (7, 3)) if tahap == 1 else ((4, 4), (11, 2)), SK)
+    if tahap == 2: telapak(im, 38, 37+b)
+    return im
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
@@ -95,8 +113,9 @@ def build():
         body = pose(sleeve(no_arms(buka), d), bob, i/6, 1.5, ((step[i][0]+6, step[i][1]), (step[(i+3) % 6][0]-6, step[(i+3) % 6][1])), jalan=True)  # kedua kaki dirapatkan ke bawah pinggul
         im = Image.new("RGBA", (64, 64)); arm(im, 43, 43+bob, FAR[-k], SK3)      # di belakang badan
         im.alpha_composite(body); arm(im, 25+d, 43+bob, NEAR[k], SK); walk.append(im)
-    clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False)}
-    sheet = Image.new("RGBA", (64*32, 64*3)); meta = {}
+    clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False),
+             "doa": ([doa(buka, kedip, *q, i/8) for i, q in enumerate(DOA)], DOA_T, False)}
+    sheet = Image.new("RGBA", (64*32, 64*4)); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
         for i, f in enumerate(F):
             assert f.getbbox()[3] == 64, (n, i, f.getbbox()); sheet.paste(f, (i*64, r*64))

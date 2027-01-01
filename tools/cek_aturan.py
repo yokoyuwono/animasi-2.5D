@@ -13,7 +13,7 @@ for n, F in klip.items():
     for i, f in enumerate(F, 1):
         cek(f.getbbox()[3] == 64, f"{n} {i}: telapak tidak di garis tanah")
         cek({c for _, c in f.getcolors(4096)} <= warna, f"{n} {i}: ada warna di luar sumber")
-        if n != "senang": cek(any(kepala(f, d) == kepala(src[0]) for d in (0, 1)), f"{n} {i}: kepala berubah")
+        if n != "senang": cek(any(kepala(f, d) == kepala(src[0]) for d in range(3 if n == "doa" else 2)), f"{n} {i}: kepala berubah")
 cek([f.tobytes() for f in klip["senang"]] == [f.tobytes() for f in src], "senang berbeda dari sumber")
 W = klip["walk"]; cek(meta["clips"]["walk"]["ticks"] == [2]*6 and meta["walk_px_per_s"] == 36, "tempo jalan berubah")
 for i, f in enumerate(W, 1):
@@ -23,6 +23,10 @@ for i, f in enumerate(W, 1):
     cek(bool(terang) and max(terang)-min(terang) <= 4, f"walk {i}: bot jauh tidak lebih gelap dari bot dekat")
     if gesper: cek(sum(terang)/max(1, len(terang)) > sum(gesper)/len(gesper), f"walk {i}: ujung bot dekat menunjuk ke belakang")
     cek(kepala(f, i in (1, 4)) == kepala(src[0]), f"walk {i}: naik turun badan salah")
+from build_raka_chibi import DOA, SK
+def tangkup(f, b, x0):                     # telapak dekat dan jauh berdampingan di depan dada
+    p = px(f); return any(p.get((x, y)) == SK and p.get((x+1, y)) == SK3 for x in range(x0, x0+4) for y in range(37+b, 44+b))
+for i, (f, q) in enumerate(zip(klip["doa"], DOA), 1): cek(q[2] < 2 or tangkup(f, q[0], 37), f"doa {i}: telapak tidak menangkup")
 # Hana: aturan yang sama, tanpa pemeriksaan kepala dan bot khusus Raka
 from build_hana_chibi import OUT as HANA, KR2
 hm = json.loads((HANA/"hana_chibi.json").read_text()); hs = Image.open(HANA/"hana_chibi_sheet.png").convert("RGBA"); nh = 0
@@ -32,6 +36,7 @@ for n, c in hm["clips"].items():
         f = hs.crop((i*64, c["row"]*64, i*64+64, c["row"]*64+64)); b = f.getbbox(); nh += 1
         cek(b[3] == 64, f"hana {n} {i+1}: telapak tidak di garis tanah"); cek(b[0] > 0 and b[1] > 0 and b[2] < 64, f"hana {n} {i+1}: terpotong tepi kanvas {b}")
         cek({k for _, k in f.getcolors(4096)} <= warna, f"hana {n} {i+1}: ada warna di luar palet Raka")
+        if n == "doa": cek(DOA[i][2] < 2 or tangkup(f, DOA[i][0], 37), f"hana doa {i+1}: telapak tidak menangkup")
         if n == "walk":
             jauh = any(k == KR2 and x >= 46 and 38 <= y <= 50 for (x, y), k in px(f).items()); cek(jauh == (i in (0, 1, 5)), f"hana walk {i+1}: lengan jauh salah lapisan")
 print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))+nh} frame sesuai aturan"); sys.exit(bool(gagal))

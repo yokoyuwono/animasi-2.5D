@@ -71,6 +71,7 @@ LAP = [(p, f()) for _, p, f in B.LAPIS]
 def dunia(cam, w=320, depan=True):
     o = Image.new("RGBA", (w, B.TINGGI))
     for p, im in LAP:
+        if p > 1: B.tempel(o, cam)
         if p > 1 and not depan: continue
         k = round(p*cam) % 720; o.alpha_composite(im.crop((k, 0, min(720, k+w), B.TINGGI)))
         if k+w > 720: o.alpha_composite(im.crop((0, 0, k+w-720, B.TINGGI)), (720-k, 0))
@@ -85,6 +86,7 @@ def bingkai_gambar(im, d, x, y, w, h, atas=50):
 def mode(i, pilih, tekan): return "biasa" if i != pilih else "tekan" if tekan else "pilih"
 TEKS = "Gerbang Petir, pintu masuk menuju kuil Senso-ji. Tinggi lampionnya hampir 4 meter."
 
+LAMPION = [[5, 18], [166, 18]]                 # digambar terpisah di web supaya bisa bergoyang
 TOMBOL = [[27, 183, 57, 20], [88, 183, 57, 20], [27, 207, 118, 20]]
 def jendela_tinggi(pilih=0, tekan=False):
     """Jendela potret untuk layar 9:16."""
@@ -113,7 +115,7 @@ def aset():
     """Aset untuk web: lembar 6 keadaan (3 pilihan x terpilih/ditekan) per ukuran, dan gelembung ajakan."""
     import json
     A = ROOT/"assets/ui/popup"; A.mkdir(parents=True, exist_ok=True)
-    M = {"text": TEKS, "options": ["Masuk", "Berdoa", "Nanti saja"], "windows": [], "prompts": {}}
+    M = {"text": TEKS, "options": ["Masuk", "Berdoa", "Nanti saja"], "lanterns": LAMPION, "windows": [], "prompts": {}}
     for n, f, B in (("tinggi", jendela_tinggi, TOMBOL),):
         F = [f(i % 3, i > 2) for i in range(6)]; w, h = F[0].size; s = Image.new("RGBA", (w, h*6))
         for i, im in enumerate(F): s.paste(im, (0, i*h))
@@ -125,7 +127,7 @@ def main():
     aset()
     OUT.mkdir(parents=True, exist_ok=True); X = [("hana", 52), ("raka", 100)]
     a = adegan(160, 180, X); q = ajakan(); a.alpha_composite(q, (100-q.width//2, 152)); a.resize((720, 1280), 0).save(OUT/"1_ajakan_9x16.png")
-    b = adegan(160, 180, X, True); b.alpha_composite(jendela_tinggi(), (4, 38)); b.resize((720, 1280), 0).save(OUT/"2_jendela_9x16.png")
+    b = adegan(160, 180, X, True); b.alpha_composite(jendela_tinggi(), (4, 38)); [b.alpha_composite(B.sprite("jendela"), (4+x-10, 38+y)) if x > 5 else b.alpha_composite(B.sprite("jendela").crop((1, 0, 20, 26)), (0, 38+y)) for x, y in LAMPION]; b.resize((720, 1280), 0).save(OUT/"2_jendela_9x16.png")
     k = Image.new("RGBA", (320, 120), "#584a72"); d = ImageDraw.Draw(k)
     kotak(d, 8, 10, 64, 48); sudut(d, 8, 10, 64, 48); papan(d, 140, 12, "Papan judul")
     for i, (m, t) in enumerate((("biasa", "Biasa"), ("pilih", "Terpilih"), ("tekan", "Ditekan"))): tombol(d, 88+i*74, 38, 68, t, m)

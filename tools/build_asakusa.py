@@ -107,6 +107,36 @@ def pagoda():
 
 def tulis(d, cx, y, teks, c, z=10):
     f = ImageFont.truetype(FONT, z); d.fontmode = "1"; d.text((cx-len(teks)*z//2, y), teks, font=f, fill=c)
+# Benda yang bergoyang dipisah dari lapisan: [jenis, x, y (titik gantung)]. Cahaya: [x, y, jari-jari, jenis, kuat]; y memakai koordinat layar 0..320.
+BENDA = {"jalan": [], "kuil": []}; CAHAYA = {"jalan": [], "kuil": []}
+SEL = (20, 26); JENIS = ["merah", "kuning", "toko", "noren_teal", "noren_ungu", "jendela"]
+def sprite(j):
+    im = Image.new("RGBA", SEL); d = ImageDraw.Draw(im)
+    if j in ("merah", "kuning"):
+        lampion(d, 10, 1, 11, 13, *(("#c9503f", "#ef8a5c") if j == "merah" else ("#e3a24e", "#ffdf9c"))); R(d, 10, 14, 1, 3, KRIM)
+    elif j == "toko": lampion(d, 10, 1, 9, 13)
+    elif j == "jendela":
+        R(d, 10, 0, 1, 3, "#33082a"); lampion(d, 10, 4, 11, 14, "#c9503f", "#f08a5c"); R(d, 8, 7, 5, 8, LAMPU); R(d, 9, 8, 1, 6, MERAH2); R(d, 11, 8, 1, 6, MERAH2); R(d, 10, 18, 1, 2, "#f0b64e"); R(d, 9, 20, 3, 4, "#c9503f")
+    else: R(d, 4, 0, 12, 15, TEAL if j == "noren_teal" else "#8a4a66"); R(d, 15, 0, 1, 15, GELAP); R(d, 8, 5, 4, 4, KRIM)
+    return im
+def goyang(im, k):
+    """Pangkal diam, ujung bergeser k piksel (-2..2)."""
+    o = Image.new("RGBA", im.size); h = im.getbbox()[3]
+    for y in range(h): r = im.crop((0, y, im.width, y+1)); o.paste(r, (round(k*(y/(h-1))**1.2), y))
+    return o
+def untai(d, adegan, ruas):
+    """Tali lampion menggantung di antara tiang; ruas = (x awal, x akhir, lendutan)."""
+    for a, z, turun in ruas:
+        f = lambda x: -40+round(turun*math.sin(math.pi*(x-a)/(z-a))); n = round((z-a)/24)
+        for x in range(a, z): d.point((x % W, f(x)), fill=GELAP)
+        for i in range(n):
+            x = round(a+(i+.5)*(z-a)/n); BENDA[adegan].append([("kuning", "merah")[i % 2], x % W, f(x)+1+OFF]); CAHAYA[adegan].append([x % W, f(x)+9+OFF, 20, "hangat", .5])
+def tempel(o, cam, adegan="jalan"):
+    """Gambar benda pada posisi diam, untuk gambar konsep."""
+    for j, x, y in BENDA[adegan]:
+        a = (x-cam+30) % W-30
+        if a < o.width+20: o.alpha_composite(sprite(j), (a-10, y)) if a >= 10 else o.alpha_composite(sprite(j).crop((min(20, 10-a), 0, 20, 26)), (0, y))
+    return o
 def toko(d, x, w, noren, rnd, papan, nama):
     R(d, x, 84, w, 66, KAYU); atap(d, x+w//2, 68, w//2-8, w//2+4, 15)
     for i in range(x+4, x+w, 7): R(d, i, 74, 1, 7, GENTENG2)
@@ -114,10 +144,11 @@ def toko(d, x, w, noren, rnd, papan, nama):
     tulis(d, x+w//2, 86, nama, KRIM)
     R(d, x+6, 101, w-12, 49, "#e9ae7c"); R(d, x+6, 101, w-12, 3, "#c98a72")
     for i in range(x+6, x+w-6, 12): R(d, i, 101, 2, 49, KAYU2)
-    for i in range(x+8, x+w-15, 13): R(d, i, 101, 12, 15, noren); R(d, i+11, 101, 1, 15, GELAP); R(d, i+4, 106, 4, 4, KRIM)
+    for i in range(x+8, x+w-15, 13): BENDA["jalan"].append(["noren_teal" if noren == TEAL else "noren_ungu", i+6, 101+OFF])
     R(d, x+4, 134, w-8, 16, KAYU2); R(d, x+4, 134, w-8, 2, "#c4948c")
     for i in range(x+8, x+w-10, 7): R(d, i, 130, 5, 4, rnd.choice(("#c96f62", "#dba25f", "#6f9a8c", KRIM)))
-    for i in (x+1, x+w-2): lampion(d, i, 98, 9, 13)
+    R(d, x+6, 100, w-12, 1, GELAP); CAHAYA["jalan"] += [[x+w//2, 122+OFF, 50, "hangat", .9], [x+w//2, 158+OFF, 52, "lantai", .8]]
+    for i in (x+1, x+w-2): BENDA["jalan"].append(["toko", i, 97+OFF]); CAHAYA["jalan"].append([i, 104+OFF, 18, "merah", .5])
 def gerbang(d, x, teks="雷門"):
     """Kaminarimon: dua pilar merah, atap besar, lampion raksasa."""
     w = 148; cx = x+w//2; atap(d, cx, 30, 44, 86, 20); R(d, cx-46, 27, 92, 4, GENTENG2); R(d, cx-46, 30, 92, 1, GELAP)
@@ -147,9 +178,8 @@ def jalan():
     im, d = L(); rnd = random.Random(3)
     for y0 in (33, 43):
         for x in range(W): d.point((x, y0+round(16*math.sin(math.pi*((x-400) % 240)/240))), fill=GELAP)
-    for x in range(W):                                                                        # untaian lampion pesta di antara tiang
-        u = (x-400) % 240; y = -40+round(26*math.sin(math.pi*u/240)); d.point((x, y), fill=GELAP)
-        if u % 24 == 12: n = u//24 % 2; lampion(d, x, y+2, 11, 13, "#c9503f" if n else "#e3a24e", "#ef8a5c" if n else "#ffdf9c"); R(d, x, y+15, 1, 3, KRIM)
+    untai(d, "jalan", ((160, 400, 26), (400, 640, 26), (640, 880, 26)))
+    CAHAYA["jalan"] += [[250, 93+OFF, 46, "merah", .9], [250, 160+OFF, 50, "lantai", .6], [365, 122+OFF, 30, "dingin", .8], [365, 157+OFF, 32, "lantai_dingin", .7]]
     for q in (160, 400, 640): R(d, q-2, -44, 4, 194, GELAP); R(d, q-3, -46, 6, 3, GENTENG2); R(d, q-14, 34, 28, 2, GELAP); R(d, q-10, 44, 20, 2, GELAP); R(d, q+2, 50, 7, 11, GELAP)
     for x in range(0, W, 12): R(d, x, 128, 3, 22, KAYU2)                                        # pagar di celah
     R(d, 0, 131, W, 3, KAYU); R(d, 0, 141, W, 3, KAYU)
@@ -172,6 +202,10 @@ def kuil():
     for x in range(0, W, 12): R(d, x+2, 134, 8, 16, "#a9605f"); R(d, x, 130, 2, 20, MERAH2)
     R(d, 0, 129, W, 3, GENTENG); R(d, 0, 129, W, 1, GENTENG2); R(d, 0, 146, W, 4, KAYU)
     pohon(d, 196, 102, 15, rnd); pohon(d, 528, 98, 18, rnd); pohon(d, 672, 100, 19, rnd)
+    untai(d, "kuil", ((194, 526, 32), (526, 724, 22), (724, 914, 22)))
+    for q in (194, 526, 4): R(d, q-2, -44, 4, 194, GELAP); R(d, q-3, -46, 6, 3, GENTENG2)
+    CAHAYA["kuil"] += [[94, 93+OFF, 46, "merah", .9], [94, 160+OFF, 50, "lantai", .6], [360, 118+OFF, 62, "hangat", 1], [360, 160+OFF, 80, "lantai", 1], [580, 114+OFF, 20, "merah", .6]]
+    for q in (212, 508, 640): CAHAYA["kuil"] += [[q, 112+OFF, 30, "hangat", .8], [q, 157+OFF, 30, "lantai", .6]]
     gerbang(d, 20, "風雷神門")                                                       # sisi belakang lampion memang bertulisan ini
     cx = 360; R(d, cx-112, 62, 224, 76, "#8d4b56")                                 # aula utama
     R(d, cx-108, 88, 216, 50, GELAP)
@@ -210,10 +244,15 @@ def depan():
 LAPIS = [("Langit dan matahari", 0, langit), ("Gunung Fuji dan kota jauh", .08, jauh), ("Skytree dan Tokyo Tower", .2, menara), ("Pagoda, atap rumah, sakura", .45, pagoda), ("Gerbang, toko, jalan", 1, jalan), ("Ranting depan", 1.25, depan)]
 
 def main():
+    for k in BENDA: BENDA[k].clear(); CAHAYA[k].clear()
     OUT.mkdir(parents=True, exist_ok=True); M = []
     for i, (n, p, f) in enumerate(LAPIS):
         im = f(); im.save(OUT/f"lapis_{i}.png", optimize=True); M.append({"file": f"lapis_{i}.png", "name": n, "speed": p, "front": p > 1})
     M[4]["scene"] = "jalan"; kuil().save(OUT/"lapis_4_kuil.png", optimize=True)
     M.insert(5, {"file": "lapis_4_kuil.png", "name": "Halaman kuil", "speed": 1, "front": False, "scene": "kuil"})
-    (OUT/"asakusa.json").write_text(json.dumps({"tile": {"w": W, "h": TINGGI}, "off": OFF, "ground_y": 160+OFF, "layers": M}, indent=1)+"\n")
+    s = Image.new("RGBA", (SEL[0]*5, SEL[1]*len(JENIS)))                                       # kolom = goyangan -2..2
+    for r, j in enumerate(JENIS):
+        for k in range(5): s.paste(goyang(sprite(j), k-2), (k*SEL[0], r*SEL[1]))
+    s.save(OUT/"benda.png", optimize=True)
+    (OUT/"asakusa.json").write_text(json.dumps({"tile": {"w": W, "h": TINGGI}, "props": {"file": "benda.png", "w": SEL[0], "h": SEL[1], "kinds": JENIS}, "objects": BENDA, "lights": CAHAYA, "off": OFF, "ground_y": 160+OFF, "layers": M}, indent=1)+"\n")
 if __name__ == "__main__": main()

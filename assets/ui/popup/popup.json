@@ -5,6 +5,16 @@
   "Berdoa",
   "Nanti saja"
  ],
+ "lanterns": [
+  [
+   5,
+   18
+  ],
+  [
+   166,
+   18
+  ]
+ ],
  "windows": [
   {
    "file": "tinggi.png",
