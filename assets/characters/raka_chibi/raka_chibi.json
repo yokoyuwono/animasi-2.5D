@@ -178,6 +178,49 @@
     3
    ],
    "loop": true
+  },
+  "kaget": {
+   "row": 6,
+   "ticks": [
+    2,
+    3,
+    4,
+    6,
+    6
+   ],
+   "loop": false
+  },
+  "intip": {
+   "row": 7,
+   "ticks": [
+    4,
+    10,
+    12,
+    10
+   ],
+   "loop": false
+  },
+  "endap": {
+   "row": 8,
+   "ticks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "loop": true
+  },
+  "tarik": {
+   "row": 9,
+   "ticks": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "loop": true
   }
  }
 }

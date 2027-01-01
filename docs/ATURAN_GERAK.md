@@ -59,6 +59,13 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - `makan` (12 frame): tangan dekat bergantian di dada dan di mulut. Makanan tidak digambar di lembar karakter; posisinya mengikuti titik `hand` di JSON.
 - `bicara` (8 frame, berulang): mulut terbuka 2x2 px, lengan jauh menunjuk ke atas dari balik badan. Selain mulut, wajah tidak berubah.
 
+### Klip kisah: `kaget`, `intip`, `endap`, `tarik`
+- `kaget` (Raka, Hana): kedua tangan terangkat, badan mundur 1-2 px, mulut terbuka. Lompatannya diatur pemutar, bukan di lembar.
+- `intip` (Raka): badan turun dan condong ke depan sampai 4 px, kedua tangan di depan dada.
+- `endap` (Raka): langkah `walk` dengan 4 tick per frame dan kaki diangkat dua kali lebih tinggi. Kecepatan 18 px/detik.
+- `tarik`: pada Hana kedua lengan lurus ke depan dan badan rebah ke belakang; pada Raka badan tertarik ke belakang, mata terpejam.
+- Condong = kepala dan dada bergeser utuh paling banyak 4 px; pinggul dan kaki diam. Bentuk kepala tidak berubah.
+
 ## 7. Khusus Hana
 - Pivot, tempo jalan, langkah kaki, arah bot dan palet sama dengan Raka. Sisi dekat = lengan kimono di sisi rambut panjang.
 - Ciri yang tidak boleh hilang: pita merah besar, rambut panjang cokelat, kimono krem, obi merah, hakama teal dengan tepi emas,
@@ -66,3 +73,13 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 - Hakama terdiri dari dua paruh: paruh jauh lebih gelap dan di belakang, paruh dekat di depan. Tiap paruh mengikuti botnya.
 - Saat diam, tangan dekat memegang tali tas. Saat senang, lengan jauh melambai dari balik badan.
 - Rambut, ekor pita dan rok berayun lebih lambat dari badan. Jangan ada bagian yang menyentuh tepi kanvas, kecuali telapak.
+
+## 8. Tokoh kisah Senso-ji
+- Dibuat oleh `tools/build_tokoh_kisah.py`: kanvas 96x72, pivot (48, 72), hadap kanan. Aturan sisi dan lapisan di atas tetap berlaku.
+- Tokoh: `nelayan_a`, `nelayan_b`, `kepala_desa`, `biksu`, `anak_a`, `anak_b`. Jala, perahu dan cahaya adalah benda terpisah.
+- Patung Kannon tidak pernah digambar; yang terlihat hanya cahayanya.
+
+## 9. Kamera video
+- Latar dan benda kisah dibuat oleh `tools/build_kisah.py`: lapisan 320x360, layar 180x320 di tengah, tanah y=260.
+- Kamera bergerak per piksel video (1080x1920), bukan per piksel seni: satu piksel seni = 6 piksel video, jadi pembulatan ke piksel seni membuat gerak patah.
+- Gerak memakai kurva halus di awal dan akhir, 60 fps. Tokoh tetap beranimasi per tick.

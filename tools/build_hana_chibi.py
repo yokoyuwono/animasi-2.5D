@@ -2,7 +2,7 @@
 import json, math
 from pathlib import Path
 from PIL import Image, ImageDraw
-from build_raka_chibi import load as raka, px, GELAP, BOT, DOA, DOA_T, MAKAN, MAKAN_T, BICARA, BICARA_T, telapak
+from build_raka_chibi import load as raka, px, GELAP, BOT, DOA, DOA_T, MAKAN, MAKAN_T, BICARA, BICARA_T, telapak, condong, KAGET_T, TARIK_T
 OUT = Path(__file__).resolve().parent.parent/"assets/characters/hana_chibi"
 def H(h): return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,)
 SRC = {c for f in raka() for _, c in f.getcolors(4096) if c[3]}
@@ -170,6 +170,12 @@ def kilau(im, t):
             im.putpixel((x, y), PT)
     return im
 
+def kaget(i):
+    """Kedua lengan terangkat, badan mundur sedikit, mulut terbuka."""
+    a = (-50, -95, -105, -95, -30)[i]; return condong(pose("bicara" if i < 4 else "buka", (1, 0, 1, 0, 0)[i], i/5, 2, a, (50, 104, 112, 104, 30)[i]), (0, -1, -2, -1, 0)[i])
+def tarik(i):
+    """Menarik syal Raka: kedua lengan lurus ke depan, badan rebah ke belakang, rambut berayun."""
+    return condong(pose("senang" if i == 3 else "kedip", (1, 0, 1, 0)[i], i/4, 2, (72, 80, 76, 82)[i], (78, 86, 82, 88)[i]), (-1, -4, -3, -4)[i])
 def build():
     idle = [pose("kedip" if i == 6 else "buka", 1 if i % 4 >= 2 else 0, i/4) for i in range(8)]
     step = [(4, 0), (1, 0), (-2, 0), (-5, 2), (0, 3), (5, 1)]; sw = (-30, -14, 16, 38, 16, -14)
@@ -181,8 +187,9 @@ def build():
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (senang, [4]*16, False),
              "doa": ([pose("kedip" if m else "buka", b, i/8, 1, None, (10, 24)[t == 1], tahap=t) for i, (b, m, t) in enumerate(DOA)], DOA_T, False),
              "makan": ([pose("senang" if p else "buka", b, i/8, 1, suap=m) for i, (b, p, m) in enumerate(MAKAN)], MAKAN_T, False),
-             "bicara": ([pose("bicara" if m else "buka", b, i/8, 1, None, (10, 88, 112)[j]) for i, (b, m, j) in enumerate(BICARA)], BICARA_T, True)}
-    OUT.mkdir(parents=True, exist_ok=True); sheet = Image.new("RGBA", (64*16, 64*6)); meta = {}
+             "bicara": ([pose("bicara" if m else "buka", b, i/8, 1, None, (10, 88, 112)[j]) for i, (b, m, j) in enumerate(BICARA)], BICARA_T, True),
+             "kaget": ([kaget(i) for i in range(5)], KAGET_T, False), "tarik": ([tarik(i) for i in range(4)], TARIK_T, True)}
+    OUT.mkdir(parents=True, exist_ok=True); sheet = Image.new("RGBA", (64*16, 64*len(clips))); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
         for i, f in enumerate(F): sheet.paste(f, (i*64, r*64))
         meta[n] = {"row": r, "ticks": t, "loop": loop}

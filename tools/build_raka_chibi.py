@@ -121,6 +121,25 @@ def bicara(buka, b, mulut, j, fase):
     im.alpha_composite(body)
     if j: arm(im, 25, 43+b, ((-1, 3), (1, 6)), SK)
     return im
+# Kisah Senso-ji: lengan (dekat, jauh), badan turun, condong, mulut terbuka
+def condong(im, n, pinggul=52, dada=36):
+    """Badan condong n px: kepala dan dada bergeser utuh, perut menyambung bertahap ke pinggul yang diam."""
+    if not n: return im
+    o = Image.new("RGBA", im.size)
+    for y in range(64): o.alpha_composite(im.crop((0, y, 64, y+1)), (max(0, k := round(n*min(1, max(0, (pinggul-y)/(pinggul-dada))))), y), (max(0, -k), 0))
+    return o
+KAGET = [(((-2, 2), (-5, -1)), ((3, 1), (7, -3)), 1, -1, 1), (((-3, 0), (-5, -6)), ((4, 0), (8, -7)), 0, -2, 1), (((-3, 0), (-5, -7)), ((4, 0), (8, -8)), 1, -2, 1), (((-3, 0), (-5, -6)), ((4, 0), (8, -7)), 0, -2, 1), (((-2, 3), (-3, 4)), ((3, 2), (6, 0)), 0, -1, 0)]
+KAGET_T = [2, 3, 4, 6, 6]
+INTIP = [(((4, 3), (9, 1)), ((4, 2), (8, 0)), 1, 1, 0), (((5, 3), (12, 0)), ((5, 2), (10, -2)), 2, 3, 0), (((5, 3), (12, 0)), ((5, 2), (10, -2)), 2, 4, 0), (((5, 3), (12, 0)), ((5, 2), (10, -2)), 1, 4, 0)]
+INTIP_T = [4, 10, 12, 10]
+ENDAP_T = [4]*6                            # jalan berjingkat: dua kali lebih lambat dari walk, kaki diangkat lebih tinggi
+TARIK = [(((3, 1), (7, -2)), ((4, 1), (9, -3)), 0, -2, 1), (((3, 0), (7, -4)), ((4, 0), (9, -5)), 1, -4, 1), (((3, 1), (8, -2)), ((4, 1), (10, -3)), 0, -4, 1), (((3, 0), (7, -5)), ((4, 0), (9, -6)), 1, -4, 1)]
+TARIK_T = [3]*4
+def gerak(buka, kedip, dekat, jauh, b, n, mulut, fase, pejam=False, legs=((0, 0), (0, 0)), jalan=False, amp=1):
+    src = (kedip if pejam else buka).copy()
+    if mulut:
+        for x in (38, 39): src.putpixel((x, 31), BR2); src.putpixel((x, 32), BR2); src.putpixel((x, 33), (220, 99, 69, 255))
+    im = Image.new("RGBA", (64, 64)); arm(im, 44, 43+b, jauh, SK3, True); im.alpha_composite(pose(no_arms(src), b, fase, amp, legs, jalan)); arm(im, 25, 43+b, dekat, SK, True); return condong(im, n)
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
@@ -135,8 +154,12 @@ def build():
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False),
              "doa": ([doa(buka, kedip, *q, i/8) for i, q in enumerate(DOA)], DOA_T, False),
              "makan": ([makan(buka, kedip, *q, i/8) for i, q in enumerate(MAKAN)], MAKAN_T, False),
-             "bicara": ([bicara(buka, *q, i/8) for i, q in enumerate(BICARA)], BICARA_T, True)}
-    sheet = Image.new("RGBA", (64*32, 64*6)); meta = {}
+             "bicara": ([bicara(buka, *q, i/8) for i, q in enumerate(BICARA)], BICARA_T, True),
+             "kaget": ([gerak(buka, kedip, *q, i/5, amp=2) for i, q in enumerate(KAGET)], KAGET_T, False),
+             "intip": ([gerak(buka, kedip, *q, i/4, pejam=False) for i, q in enumerate(INTIP)], INTIP_T, False),
+             "endap": ([gerak(buka, kedip, ((4, 2), (9, -1+i % 2)), ((4, 1), (8, -3+i % 2)), (2, 1, 1)[i % 3], 2, 0, i/6, legs=((step[i][0]+6, step[i][1]*2), (step[(i+3) % 6][0]-6, step[(i+3) % 6][1]*2)), jalan=True) for i in range(6)], ENDAP_T, True),
+             "tarik": ([gerak(buka, kedip, *q, i/4, pejam=True) for i, q in enumerate(TARIK)], TARIK_T, True)}
+    sheet = Image.new("RGBA", (64*32, 64*len(clips))); meta = {}
     for r, (n, (F, t, loop)) in enumerate(clips.items()):
         for i, f in enumerate(F):
             assert f.getbbox()[3] == 64, (n, i, f.getbbox()); sheet.paste(f, (i*64, r*64))

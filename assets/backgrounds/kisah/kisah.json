@@ -1,0 +1,350 @@
+{
+ "size": [
+  320,
+  360
+ ],
+ "view": [
+  180,
+  320
+ ],
+ "origin": [
+  70,
+  20
+ ],
+ "ground_y": 260,
+ "scenes": {
+  "sungai": [
+   {
+    "file": "sungai_0_langit.png",
+    "parallax": 0.1
+   },
+   {
+    "file": "sungai_1_bukit.png",
+    "parallax": 0.25
+   },
+   {
+    "file": "sungai_2_tepi.png",
+    "parallax": 0.45
+   },
+   {
+    "file": "sungai_3_air.png",
+    "parallax": 0.8
+   },
+   {
+    "file": "sungai_4_alang.png",
+    "parallax": 1.5
+   }
+  ],
+  "bawah_air": [
+   {
+    "file": "bawah_air_0_air.png",
+    "parallax": 0.15
+   },
+   {
+    "file": "bawah_air_1_sinar.png",
+    "parallax": 0.3
+   },
+   {
+    "file": "bawah_air_2_dasar.png",
+    "parallax": 0.7
+   },
+   {
+    "file": "bawah_air_3_batu.png",
+    "parallax": 1.4
+   }
+  ],
+  "desa": [
+   {
+    "file": "desa_0_langit.png",
+    "parallax": 0.1
+   },
+   {
+    "file": "desa_1_bukit.png",
+    "parallax": 0.35
+   },
+   {
+    "file": "desa_2_tanah.png",
+    "parallax": 1
+   },
+   {
+    "file": "desa_3_pagar.png",
+    "parallax": 1.5
+   }
+  ],
+  "hutan": [
+   {
+    "file": "hutan_0_langit.png",
+    "parallax": 0.08
+   },
+   {
+    "file": "hutan_1_kasumi.png",
+    "parallax": 0.2
+   },
+   {
+    "file": "hutan_2_jauh.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "hutan_3_tanah.png",
+    "parallax": 1
+   }
+  ],
+  "kamar": [
+   {
+    "file": "kamar_0_dinding.png",
+    "parallax": 0.7
+   },
+   {
+    "file": "kamar_1_lantai.png",
+    "parallax": 1
+   },
+   {
+    "file": "kamar_2_tiang.png",
+    "parallax": 1.5
+   }
+  ],
+  "perang": [
+   {
+    "file": "perang_0_langit.png",
+    "parallax": 0.08
+   },
+   {
+    "file": "perang_1_asap.png",
+    "parallax": 0.2
+   },
+   {
+    "file": "perang_2_kota.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "perang_3_tanah.png",
+    "parallax": 1
+   }
+  ],
+  "altar": [
+   {
+    "file": "altar_0_ruang.png",
+    "parallax": 0.5
+   },
+   {
+    "file": "altar_1_meja.png",
+    "parallax": 1
+   }
+  ],
+  "peta": [
+   {
+    "file": "peta_0_kertas.png",
+    "parallax": 0.9
+   },
+   {
+    "file": "peta_1_pulau.png",
+    "parallax": 1,
+    "kota": [
+     [
+      200,
+      133
+     ],
+     [
+      220,
+      135
+     ],
+     [
+      194,
+      163
+     ],
+     [
+      198,
+      177
+     ],
+     [
+      196,
+      195
+     ],
+     [
+      177,
+      200
+     ],
+     [
+      153,
+      217
+     ],
+     [
+      168,
+      217
+     ],
+     [
+      155,
+      235
+     ],
+     [
+      143,
+      238
+     ],
+     [
+      141,
+      242
+     ],
+     [
+      124,
+      242
+     ],
+     [
+      110,
+      246
+     ],
+     [
+      125,
+      248
+     ],
+     [
+      120,
+      256
+     ],
+     [
+      88,
+      256
+     ],
+     [
+      91,
+      267
+     ],
+     [
+      90,
+      281
+     ]
+    ],
+    "tokyo": [
+     184,
+     229
+    ]
+   }
+  ]
+ },
+ "props": {
+  "perahu_dalam": {
+   "w": 150,
+   "h": 52,
+   "frames": 1
+  },
+  "perahu_depan": {
+   "w": 150,
+   "h": 52,
+   "frames": 1
+  },
+  "jala": {
+   "w": 72,
+   "h": 56,
+   "frames": 6
+  },
+  "ikan": {
+   "w": 28,
+   "h": 16,
+   "frames": 6
+  },
+  "bangau": {
+   "w": 48,
+   "h": 40,
+   "frames": 4
+  },
+  "kuil_rumput": {
+   "w": 56,
+   "h": 52,
+   "frames": 4
+  },
+  "rumah": {
+   "w": 170,
+   "h": 120,
+   "frames": 2
+  },
+  "pinus_besar": {
+   "w": 84,
+   "h": 124,
+   "frames": 2
+  },
+  "pinus_sedang": {
+   "w": 56,
+   "h": 84,
+   "frames": 2
+  },
+  "naga_kepala": {
+   "w": 64,
+   "h": 52,
+   "frames": 1
+  },
+  "naga_ruas": {
+   "w": 24,
+   "h": 30,
+   "frames": 2
+  },
+  "naga_ekor": {
+   "w": 34,
+   "h": 22,
+   "frames": 1
+  },
+  "zushi": {
+   "w": 150,
+   "h": 214,
+   "frames": 5
+  },
+  "gembok": {
+   "w": 30,
+   "h": 32,
+   "frames": 1
+  },
+  "aula": {
+   "w": 190,
+   "h": 150,
+   "frames": 6
+  },
+  "aula_siluet": {
+   "w": 190,
+   "h": 150,
+   "frames": 3
+  },
+  "lampu_minyak": {
+   "w": 18,
+   "h": 30,
+   "frames": 1
+  },
+  "tanda": {
+   "w": 14,
+   "h": 20,
+   "frames": 2
+  },
+  "percik": {
+   "w": 64,
+   "h": 40,
+   "frames": 6
+  },
+  "riak": {
+   "w": 80,
+   "h": 20,
+   "frames": 5
+  },
+  "kilau": {
+   "w": 15,
+   "h": 15,
+   "frames": 4
+  },
+  "bara": {
+   "w": 7,
+   "h": 9,
+   "frames": 4
+  },
+  "debu": {
+   "w": 40,
+   "h": 24,
+   "frames": 5
+  },
+  "garis_gerak": {
+   "w": 180,
+   "h": 320,
+   "frames": 3
+  },
+  "kabut": {
+   "w": 200,
+   "h": 56,
+   "frames": 6
+  }
+ }
+}

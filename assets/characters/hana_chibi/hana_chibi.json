@@ -162,6 +162,27 @@
     3
    ],
    "loop": true
+  },
+  "kaget": {
+   "row": 6,
+   "ticks": [
+    2,
+    3,
+    4,
+    6,
+    6
+   ],
+   "loop": false
+  },
+  "tarik": {
+   "row": 7,
+   "ticks": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "loop": true
   }
  }
 }

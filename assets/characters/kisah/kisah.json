@@ -1,0 +1,275 @@
+{
+ "frame": {
+  "w": 96,
+  "h": 72
+ },
+ "pivot": {
+  "x": 48,
+  "y": 72
+ },
+ "tick_ms": 41.6667,
+ "characters": {
+  "nelayan_a": {
+   "file": "nelayan_a.png",
+   "clips": {
+    "dayung": {
+     "row": 0,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "lempar": {
+     "row": 1,
+     "ticks": [
+      5,
+      7,
+      3,
+      2,
+      3,
+      5,
+      5,
+      6
+     ],
+     "loop": false
+    },
+    "tarik": {
+     "row": 2,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "loop": true
+    },
+    "kaget": {
+     "row": 3,
+     "ticks": [
+      3,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "diam": {
+     "row": 4,
+     "ticks": [
+      8,
+      8,
+      8,
+      4
+     ],
+     "loop": true
+    }
+   }
+  },
+  "nelayan_b": {
+   "file": "nelayan_b.png",
+   "clips": {
+    "dayung": {
+     "row": 0,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "lempar": {
+     "row": 1,
+     "ticks": [
+      5,
+      7,
+      3,
+      2,
+      3,
+      5,
+      5,
+      6
+     ],
+     "loop": false
+    },
+    "tarik": {
+     "row": 2,
+     "ticks": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+     ],
+     "loop": true
+    },
+    "kaget": {
+     "row": 3,
+     "ticks": [
+      3,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "diam": {
+     "row": 4,
+     "ticks": [
+      8,
+      8,
+      8,
+      4
+     ],
+     "loop": true
+    }
+   }
+  },
+  "kepala_desa": {
+   "file": "kepala_desa.png",
+   "clips": {
+    "jalan": {
+     "row": 0,
+     "ticks": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "loop": true
+    },
+    "diam": {
+     "row": 1,
+     "ticks": [
+      8,
+      8,
+      8,
+      4
+     ],
+     "loop": true
+    },
+    "sujud": {
+     "row": 2,
+     "ticks": [
+      6,
+      6,
+      8,
+      6,
+      14,
+      14
+     ],
+     "loop": false
+    }
+   }
+  },
+  "biksu": {
+   "file": "biksu.png",
+   "clips": {
+    "tidur": {
+     "row": 0,
+     "ticks": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "loop": true
+    },
+    "bangun": {
+     "row": 1,
+     "ticks": [
+      5,
+      8,
+      8,
+      20
+     ],
+     "loop": false
+    },
+    "doa": {
+     "row": 2,
+     "ticks": [
+      12,
+      8,
+      16,
+      8
+     ],
+     "loop": true
+    }
+   }
+  },
+  "anak_a": {
+   "file": "anak_a.png",
+   "clips": {
+    "susun": {
+     "row": 0,
+     "ticks": [
+      5,
+      6,
+      4,
+      4,
+      7,
+      5
+     ],
+     "loop": true
+    },
+    "senang": {
+     "row": 1,
+     "ticks": [
+      4,
+      3,
+      4,
+      3
+     ],
+     "loop": true
+    }
+   }
+  },
+  "anak_b": {
+   "file": "anak_b.png",
+   "clips": {
+    "susun": {
+     "row": 0,
+     "ticks": [
+      5,
+      6,
+      4,
+      4,
+      7,
+      5
+     ],
+     "loop": true
+    },
+    "senang": {
+     "row": 1,
+     "ticks": [
+      4,
+      3,
+      4,
+      3
+     ],
+     "loop": true
+    }
+   }
+  }
+ }
+}
