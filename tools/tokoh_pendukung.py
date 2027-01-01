@@ -94,7 +94,7 @@ def _kepala_biksu(s, mata):
     B = s.g; C1, C2, C3 = H_("d8a284"), H_("c48a74"), H_("f4c49a")
     KP = (B([(25, 29), (22, 23), (22, 16), (26, 10), (33, 6), (40, 6), (46, 10), (49, 17), (48, 27), (44, 33), (32, 34), (28, 32)], SK2, [([(23, 24), (22, 16), (26, 10), (33, 6), (40, 6), (46, 10), (48, 14), (40, 11), (32, 13), (28, 20), (29, 30), (25, 29)], C1), ([(23, 24), (22, 16), (25, 11), (25, 18), (27, 30), (25, 29)], C2), (["-", (35, 12), (41, 12)], C3), (["-", (35, 13), (38, 13)], C3)]))
     KP.update(s.pmuka(MATA[mata].replace("\nskkkssssssskkks\nssskkssssskksss\n", "\nsskkssssssskkss\nsssssssssssssss\n"), r=SK2))
-    KP.update({**{(x, y): SK2 for x in (28, 29, 30) for y in range(25, 32)}, **{(28, y): SK1 for y in range(25, 33)}, (29, 32): SK1, (29, 27): SK0, (29, 28): SK0, (29, 29): SK1, **{(31, y): SK0 for y in range(25, 32)}, **{(27, y): SK0 for y in range(25, 32)}, (28, 24): SK0, (29, 24): SK0, (30, 24): SK0, (29, 33): SK0, (30, 32): SK0, (28, 32): SK0}); s.kepala(KP)
+    KP.update({**{(x, y): SK2 for x in (28, 29, 30) for y in range(25, 32)}, **{(28, y): SK1 for y in range(25, 33)}, (29, 32): SK1, (29, 27): SK0, (29, 28): SK0, (29, 29): SK1, **{(31, y): SK0 for y in range(25, 32)}, **{(27, y): SK0 for y in range(25, 32)}, (28, 24): SK0, (29, 24): SK0, (30, 24): SK0, (29, 32): SK0, (30, 32): SK0}); s.kepala(KP)
 def biksu(T, dekat, jauh, bob=0, m=0, mata="kedip", tahap=1, doa=False):
     """Kepala gundul bertelinga panjang, jubah berlapis dua warna, tasbih. Selalu bersimpuh."""
     s = Lukis(T, bob+11, m); B = s.g; s.lengan(44, jauh, False, CK, lebar=True)
@@ -107,10 +107,26 @@ def biksu(T, dekat, jauh, bob=0, m=0, mata="kedip", tahap=1, doa=False):
     if doa: P = {(42+i, 34+j): c for j, r in enumerate((".nf.", ".nf.", "nnff", "nnff", "nnff", "nnff", "nnff", "gggf")) for i, k in enumerate(r) if k != "." for c in ({"n": SK2, "f": SK1, "g": SK3}[k],)}; s.badan(P); s.badan({(x, 43): RA[3] if x % 2 else RA[1] for x in range(41, 47)}); s.badan({(44+(j > 1), 44+j): RA[3] if j % 2 else RA[1] for j in range(7)}, None); s.badan({(44, 51): BT[2], (45, 51): BT[2], (46, 51): BT[1], (45, 52): BT[1]})
     return s.F.im
 def biksu_tidur(T, i):
+    """Berbaring miring menghadap kita: kepala, leher, bahu, badan segaris (poros y=51); bantal tipis, selimut sebatas dada. Koordinat gambar 96x72."""
     from PIL import Image
-    n = (0, 1, 1, 0)[i]; s = Lukis(T); B = s.g; im = Image.new("RGBA", (T.W, T.H)); _kepala_biksu(s, "kedip"); h = s.F.im.crop((30, 8, 66, 46)).rotate(90, expand=True); d = Lukis(T)
-    d.tanah(B([(-8, 60), (80, 60), (80, 63), (-8, 63)], K2, [(["-", (-8, 63), (80, 63)], K0), (["-", (-8, 60), (80, 60)], K3)])); d.tanah(B([(-7, 52), (-4, 50), (14, 50), (17, 53), (16, 59), (-7, 59)], UB[1], [(["-", (-4, 51), (14, 51)], UB[3]), (["-", (-7, 59), (16, 59)], UB[0])])); im.alpha_composite(d.F.im); im.alpha_composite(h, (4, 26)); q = Lukis(T)
-    q.tanah(B([(29, 63), (28, 50), (32, 43-n), (44, 40-n), (56, 42-n), (68, 46), (77, 51), (80, 63)], TL[1], [([(29, 63), (28, 55), (44, 57), (80, 59), (80, 63)], TL[0]), (["-", (33, 43-n), (44, 41-n), (56, 43-n), (68, 47)], TL[3]), (["-", (48, 44), (44, 57)], TL[0]), (["-", (62, 46), (60, 58)], TL[0]), ([(28, 50), (32, 43-n), (36, 42-n), (34, 52), (34, 63), (29, 63)], K2), (["-", (35, 43-n), (33, 52), (33, 63)], K0)])); im.alpha_composite(q.F.im); return im
+    n = (0, 1, 2, 1)[i]; im = Image.new("RGBA", (T.W, T.H)); B = lambda P, c, I=(): {(x-T.OX, y-T.OY): k for (x, y), k in T.bentuk(P, c, I).items()}
+    def tempel(*L, dx=0):
+        q = Lukis(T); [q.tanah(T.geser(P, dx, 0), o) for P, o in L]; im.alpha_composite(q.F.im)
+    s = Lukis(T); _kepala_biksu(s, "kedip"); kepala = s.F.im.crop((30, 8, 66, 46)).rotate(90, expand=True)
+    tempel((B([(2, 68), (93, 68), (93, 71), (2, 71)], K2, [(["-", (2, 71), (93, 71)], K0), (["-", (2, 68), (93, 68)], K3)]), O),                                  # alas tidur
+           (B([(4, 64), (7, 62), (36, 62), (41, 64), (41, 67), (4, 67)], UB[1], [(["-", (6, 63), (37, 63)], UB[3]), (["-", (4, 67), (41, 67)], UB[0])]), O))       # bantal tipis
+    tempel((B([(42, 44-n), (47, 39-n), (53, 38-n), (66, 38-n), (66, 67), (46, 67), (42, 62)], CK[2], [([(42, 62), (46, 58), (66, 60), (66, 67), (46, 67)], CK[1]), (["-", (48, 40-n), (56, 38-n), (64, 39-n)], CK[3]),
+              ([(42, 45-n), (52, 52), (42, 60)], SK2), ([(42, 57), (47, 56), (42, 60)], SK1), (["-", (43, 44-n), (53, 52), (43, 61)], K2), (["-", (44, 43-n), (54, 52)], K1), ([(46, 60), (54, 52), (66, 46), (66, 55), (50, 65)], SW[2]), (["-", (47, 60), (54, 53), (66, 47)], SW[3]), (["-", (50, 65), (66, 55)], SW[1])]), O), dx=-4)     # bahu, kerah, selempang
+    lh = B([(31, 47), (39, 47), (41, 49), (41, 55), (39, 57), (31, 57)], SK2, [([(31, 47), (36, 47), (38, 52), (37, 57), (31, 57)], SK1), (["-", (34, 57), (39, 57)], SK1)]); tempel(({(x-T.OX, y-T.OY): O for x in range(31, 39) for y in (46, 58)}, None), (lh, None))                                                                                       # leher, diteduhi dagu
+    im.alpha_composite(kepala, (1, 34)); o = im.load()
+    for y in range(48, 57):                                                                                                                                 # garis dagu lembut: kulit kepala menyambung ke leher
+        for x in range(33, 42):
+            if o[x, y] == O2: o[x, y] = SK0
+    tempel((B([(57, 71), (55, 60), (57, 46-n), (62, 38-n), (69, 38-n), (80, 43-n//2), (87, 49), (91, 50), (94, 56), (95, 71)], TL[1], [([(57, 71), (56, 64), (70, 64), (84, 62), (95, 62), (95, 71)], TL[0]), (["-", (62, 39-n), (70, 38-n), (80, 44-n//2), (87, 50)], TL[3]), (["-", (74, 42), (71, 62)], TL[0]), (["-", (85, 50), (84, 62)], TL[0]),
+              ([(57, 71), (55, 60), (57, 46-n), (62, 38-n), (66, 38-n), (61, 47-n), (60, 60), (61, 71)], K2), (["-", (66, 38-n), (61, 47-n), (60, 60), (61, 71)], K0)]), O),                                                                                                                                  # selimut, tepi terlipat sebatas dada
+           (B([(49, 44-n), (54, 41-n), (62, 44-n), (69, 48-n), (68, 55-n), (60, 54-n), (51, 52-n)], CK[2], [([(51, 52-n), (51, 49-n), (60, 51-n), (68, 53-n), (68, 55-n), (60, 54-n)], CK[1]), (["-", (52, 43-n), (55, 42-n), (67, 48-n)], CK[3])]), O),                                                      # lengan di atas selimut
+           (B([(69, 49-n), (73, 49-n), (76, 51-n), (75, 54-n), (69, 54-n)], SK2, [(["-", (70, 50-n), (73, 50-n)], SK3), (["-", (70, 54-n), (75, 54-n)], SK1), (["-", (73, 52-n), (75, 52-n)], SK1)]), O), dx=-4)
+    return im
 
 def anak(T, siapa, dekat, jauh, bob=0, m=0, kaki=((0, 0), (0, 0)), mata="buka", fase=0.0, amp=1.0):
     """a = rambut mangkuk, b = kuncir tinggi. Bentuk bersih, baju satu warna, tanpa motif."""

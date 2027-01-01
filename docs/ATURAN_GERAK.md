@@ -87,6 +87,7 @@ Aturan sisi, lapisan, kepala dan warna tetap berlaku. Ayunan lengan berlawanan h
 
 - Sederhana harus terlihat disengaja: tiap tokoh digambar khusus (`tools/tokoh_nelayan_kakak.py`, `tools/tokoh_pendukung.py`), bukan ganti warna dari satu kerangka.
   Wajah, garis tepi, dan kehalusan gerak setara tokoh utama. Bandingkan berdampingan dengan Raka dan Hana; angka hanya alat bantu.
+- Pose berbaring: gambar kepala, leher, bahu dan badan segaris lebih dulu, baru selimut di atasnya. Bantal tipis (kepala terbenam), tidak boleh ada celah latar antara dagu dan selimut.
 - Latar: bentuk diberi cahaya (`gumpal`, `semak`, `genting`, `jerami`), jangan bidang datar. Jangan mencampur ukuran piksel dalam satu adegan.
 - Patung Kannon tidak pernah digambar; yang terlihat hanya cahayanya.
 
