@@ -34,7 +34,10 @@ Lengan jauh tidak pernah digambar di atas badan. Saat mundur ia tertutup badan; 
 | 5 | depan (+1) | tertutup (-1) | berpapasan | normal |
 | 6 | belakang (-1) | depan (+1) | dekat mulai maju | normal |
 
-Tiap kaki menapak 3 frame (mundur 3 px per frame), lalu mengayun 3 frame (terangkat 1, 2, 1 px).
+Tiap kaki menapak 3 frame (mundur 3 px per frame), lalu mengayun 3 frame (maju, terangkat 2, 3, 1 px).
+
+**Arah bot:** saat berjalan, ujung kedua bot menunjuk ke arah jalan. Pose berdiri di GIF membuka kaki ke luar,
+jadi bot dekat harus dibalik; kalau tidak, langkahnya terbaca mundur. Bot jauh satu tingkat lebih gelap dari bot dekat.
 
 ## 5. Yang tidak boleh berubah
 - Frame 64x64, pivot (34, 64), telapak terbawah di baris terakhir pada setiap frame.

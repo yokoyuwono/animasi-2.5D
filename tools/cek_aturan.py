@@ -1,7 +1,7 @@
 """Periksa aset Raka chibi terhadap docs/ATURAN_GERAK.md. Keluar dengan kode 1 bila ada yang melanggar."""
 import json, sys
 from PIL import Image
-from build_raka_chibi import OUT, SK3, load, px
+from build_raka_chibi import OUT, SK3, TERANG, load, px
 meta = json.loads((OUT/"raka_chibi.json").read_text()); sheet = Image.open(OUT/"raka_chibi_sheet.png").convert("RGBA")
 src = load(); warna = {c for f in src for _, c in f.getcolors(4096)}; gagal = []
 def cek(ok, pesan):
@@ -19,5 +19,8 @@ W = klip["walk"]; cek(meta["clips"]["walk"]["ticks"] == [2]*6 and meta["walk_px_
 for i, f in enumerate(W, 1):
     jauh = sum(c == SK3 and x >= 45 and 41 <= y <= 52 for (x, y), c in px(f).items())
     cek((jauh > 0) == (i in (1, 2, 6)), f"walk {i}: lengan jauh {'terlihat' if jauh else 'hilang'}, seharusnya sebaliknya")
+    terang = [x for (x, y), c in px(f).items() if c == TERANG and y >= 56]; gesper = [x for (x, y), c in px(f).items() if c == (248, 180, 51, 255) and y >= 57]
+    cek(bool(terang) and max(terang)-min(terang) <= 4, f"walk {i}: bot jauh tidak lebih gelap dari bot dekat")
+    if gesper: cek(sum(terang)/max(1, len(terang)) > sum(gesper)/len(gesper), f"walk {i}: ujung bot dekat menunjuk ke belakang")
     cek(kepala(f, i in (1, 4)) == kepala(src[0]), f"walk {i}: naik turun badan salah")
 print("\n".join("GAGAL "+g for g in gagal) or f"Lolos: {sum(map(len, klip.values()))} frame sesuai aturan"); sys.exit(bool(gagal))

@@ -5,6 +5,8 @@ from PIL import Image
 OUT = Path(__file__).resolve().parent.parent/"assets/characters/raka_chibi"
 HIP = 55                                   # baris ini ke bawah = celana dan bot
 
+BOT = 59                                   # baris ini ke bawah = bot
+
 def load():
     g = Image.open(OUT/"sumber/E01-Senang.gif"); F = []
     for i in range(g.n_frames):
@@ -17,14 +19,16 @@ def px(im): return {(x, y): im.getpixel((x, y)) for y in range(64) for x in rang
 def scarf(x, y): return x < 23 and 29 <= y <= 47 and not (x >= 20 and y >= 44)
 def tassel(x, y): return x < 21 and 15 <= y < 29
 
-def pose(src, bob, phase, amp, legs=((0, 0), (0, 0))):
+def pose(src, bob, phase, amp, legs=((0, 0), (0, 0)), jalan=False):
     """bob: badan turun n px. legs: (geser, angkat) untuk kaki kiri dan kanan."""
-    P = px(src); out = {}
+    P = px(src); out = {}; K = {q: c for q, c in P.items() if q[1] >= HIP}
+    if jalan:                              # kedua ujung bot searah jalan; bot jauh satu tingkat lebih gelap
+        K = {((54-x if x < 34 and y >= BOT else x), y): (GELAP.get(c, c) if x >= 34 and y >= BOT else c) for (x, y), c in K.items()}
     for (x, y), c in P.items():            # pinggul diam, menutup celah di balik mantel
         if HIP <= y < HIP+3 and 24 <= x <= 43: out[x, y+min(bob, 1)] = c
     for side, (dx, up) in reversed(list(enumerate(legs))):      # kaki jauh dulu, kaki dekat menimpanya
-        for (x, y), c in sorted(P.items(), key=lambda k: k[0][1]):
-            if y >= HIP and (x >= 34) == bool(side):
+        for (x, y), c in sorted(K.items(), key=lambda k: k[0][1]):
+            if (x >= 34) == bool(side):
                 k = min(1, (y-HIP)/4); out[x+round(dx*k), y-round(up*k)] = c
     def wave(x, lag, a): return round(a*math.sin(math.tau*(phase-lag-(22-x)*.018)))
     top = {}
@@ -41,6 +45,8 @@ def pose(src, bob, phase, amp, legs=((0, 0), (0, 0))):
     return im
 
 O, TEAL, SK, SK2, BR, BR2 = [tuple(int(h[i:i+2], 16) for i in (0, 2, 4))+(255,) for h in ("33082a", "296c7a", "f8a15a", "b56a50", "8c4532", "642f2b")]
+TERANG = (181, 106, 80, 255)
+GELAP = {TERANG: BR, BR: BR2, (133, 60, 47, 255): BR2}
 def no_arms(src):
     """Lepas kedua lengan bawah; bekasnya ditutup mantel dan garis tepi."""
     im = src.copy()
@@ -81,12 +87,12 @@ def sleeve(im, d):
 def build():
     src = load(); buka, kedip = src[0], src[4]
     idle = [pose(kedip if i == 6 else buka, 1 if i % 4 >= 2 else 0, i/4, 1) for i in range(8)]
-    step = [(4, 0), (1, 0), (-2, 0), (-5, 1), (0, 2), (5, 1)]          # 3 menapak (mundur 3 px), 3 mengayun
+    step = [(4, 0), (1, 0), (-2, 0), (-5, 2), (0, 3), (5, 1)]          # 3 menapak (mundur 3 px), 3 mengayun (maju, terangkat)
     swing = (-2, -1, 1, 2, 1, -1)         # lengan dekat; berlawanan dengan kaki dekat. Lengan jauh kebalikannya
     walk = []
     for i in range(6):
         bob = (1, 0, 0)[i % 3]; k = swing[i]; d = k//2 if abs(k) == 2 else 0
-        body = pose(sleeve(no_arms(buka), d), bob, i/6, 1.5, ((step[i][0]+7, step[i][1]), (step[(i+3) % 6][0]-7, step[(i+3) % 6][1])))  # kedua kaki dirapatkan ke bawah pinggul
+        body = pose(sleeve(no_arms(buka), d), bob, i/6, 1.5, ((step[i][0]+6, step[i][1]), (step[(i+3) % 6][0]-6, step[(i+3) % 6][1])), jalan=True)  # kedua kaki dirapatkan ke bawah pinggul
         im = Image.new("RGBA", (64, 64)); arm(im, 43, 43+bob, FAR[-k], SK3)      # di belakang badan
         im.alpha_composite(body); arm(im, 25+d, 43+bob, NEAR[k], SK); walk.append(im)
     clips = {"idle": (idle, [8]*6+[4, 8], True), "walk": (walk, [2]*6, True), "senang": (src, [2]*32, False)}
